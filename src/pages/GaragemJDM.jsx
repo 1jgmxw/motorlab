@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Flame, ArrowRight, Wrench, Gauge, AlertTriangle } from 'lucide-react'
-import { jdm } from '../data/jdm.js'
+import { Flame, ArrowRight, Wrench, Gauge, AlertTriangle, BookOpen } from 'lucide-react'
+import { jdm, fontesJdm } from '../data/jdm.js'
 import Dica from '../components/Dica.jsx'
 
 export default function GaragemJDM() {
@@ -94,6 +94,18 @@ export default function GaragemJDM() {
             </div>
           </div>
         </div>
+      </section>
+
+      <section className="card" style={{ marginTop: 16 }}>
+        <h3 style={{ display: 'flex', alignItems: 'center', gap: 7, marginTop: 0 }}>
+          <BookOpen size={17} style={{ color: 'var(--blue)' }} /> Base técnica e fontes reais
+        </h3>
+        <p className="sub peq" style={{ marginTop: 4 }}>
+          Os dados dimensionais (diâmetro, curso, cilindrada e taxa de compressão) e os princípios de funcionamento seguem literatura técnica de engenharia e catálogos originais de fábrica:
+        </p>
+        <ul style={{ margin: '6px 0 0', paddingLeft: 18, color: 'var(--mut)', fontSize: '.9rem' }}>
+          {fontesJdm.map(f => <li key={f} style={{ marginBottom: 4 }}>{f}</li>)}
+        </ul>
       </section>
     </>
   )
