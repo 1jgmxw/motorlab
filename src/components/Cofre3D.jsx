@@ -5,18 +5,18 @@ import { Compass, ChevronLeft, ChevronRight, Layers, Car, Wind, Eye, RotateCcw }
 import { cofre } from '../data/cofre.js'
 
 const PRESETS = {
-  geral: [[0, 4.7, 6.1], [0, 0.75, 0]],
+  geral: [[3.9, 3.3, 6.8], [0, 0.72, -0.35]],
   topo: [[0.01, 7.6, 0.85], [0, 0.65, 0]],
-  frente: [[2.9, 2.2, 5.1], [0, 0.75, 1.3]],
+  frente: [[2.6, 1.9, 5.4], [0, 0.68, 1.35]],
   admissao: [[4.4, 2.9, 3.2], [0.9, 0.9, 0.6]],
   eletrica: [[-4.3, 2.8, 3.4], [-0.8, 0.85, 0.2]],
 }
 
 const ESTILOS = [
-  ['padrao', 'Padrão (4 cil.)', 0xc62828, 'Motor 4 cilindros longitudinal com capa acústica removível.'],
-  ['evo', 'Evo / Eclipse (4G63T)', 0xd5dbe3, '4 cilindros transversal, tampa vermelha DOHC, turbo frontal e intercooler grande.'],
-  ['r34', 'Skyline R34 (RB26)', 0x1956b8, '6 cilindros em linha longitudinal, coletor com 6 dutos e biturbo paralelo.'],
-  ['rx7', 'Mazda RX-7 (13B)', 0xd99a2b, 'Bi-rotor Wankel recuado para 50:50, sem pistões e com biturbo sequencial.'],
+  ['padrao', 'Padrão (4 cil.)', 0xc62828, 'Cupê 4 cilindros longitudinal com capa acústica removível.'],
+  ['evo', 'Evo / Eclipse (4G63T)', 0xe4e9f0, '4 cilindros transversal, tampa vermelha DOHC, turbo frontal e intercooler grande.'],
+  ['r34', 'Skyline R34 (RB26)', 0x1658c7, 'Bayside Blue · 6 cilindros em linha, 6 dutos de admissão e biturbo paralelo.'],
+  ['rx7', 'Mazda RX-7 (VeilSide 13B)', 0xea5b0c, 'Laranja & Preto VeilSide · Bi-rotor Wankel recuado 50:50 com biturbo sequencial.'],
 ]
 
 const TOUR_COFRE = [
@@ -112,8 +112,8 @@ export default function Cofre3D({ sel, hov, onSel, onHov }) {
     warm.position.set(2, 3, -5)
     scene.add(warm)
 
-    const grid = new THREE.GridHelper(18, 18, 0x262d38, 0x171b22)
-    grid.position.y = -0.35
+    const grid = new THREE.GridHelper(22, 22, 0x262d38, 0x171b22)
+    grid.position.y = -0.64
     scene.add(grid)
 
     const parts = {}
@@ -139,38 +139,65 @@ export default function Cofre3D({ sel, hov, onSel, onHov }) {
 
     const bodyColor = ESTILOS.find(e => e[0] === estiloJdm)?.[2] || 0xc62828
 
-    // ==================== 1. ESTRUTURA DO COFRE E CARROCERIA ====================
+    // ==================== 1. CARROCERIA COMPLETA DO CARRO (SILHUETA REAL) ====================
     const chassis = new THREE.Group()
     scene.add(chassis)
 
-    const bayFloor = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.14, 4.4), mat(0x14181f, { roughness: 0.85, metalness: 0.2 }))
-    bayFloor.position.set(0, -0.25, 0)
+    const bayFloor = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.14, 7.6), mat(0x11151b, { roughness: 0.85, metalness: 0.2 }))
+    bayFloor.position.set(0, -0.25, -1.6)
     chassis.add(bayFloor)
 
-    const paintMat = () => mat(bodyColor, { metalness: 0.52, roughness: 0.26 })
-    ;[-2.7, 2.7].forEach(x => {
-      const fender = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.3, 4.2), paintMat())
-      fender.position.set(x, 0.45, 0)
-      chassis.add(fender)
+    const paintMat = () => mat(bodyColor, { metalness: 0.58, roughness: 0.22 })
+    const blackAeroMat = () => mat(0x12151b, { metalness: 0.35, roughness: 0.3 })
+    const glassMat = () => mat(0x162230, { metalness: 0.2, roughness: 0.08, transparent: true, opacity: 0.84 })
 
-      const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.52, 0.72, 24), paintMat())
-      tower.position.set(x * 0.83, 0.55, -0.6)
+    // Laterais esculpidas com caixas de roda dianteira e traseira (Shape + Extrude)
+    const sideShape = new THREE.Shape()
+    sideShape.moveTo(-4.8, 0.02)
+    sideShape.lineTo(-4.35, 0.02)
+    sideShape.absarc(-3.6, 0.04, 0.78, Math.PI, 0, true)
+    sideShape.lineTo(-0.28, 0.02)
+    sideShape.absarc(0.55, 0.04, 0.78, Math.PI, 0, true)
+    sideShape.lineTo(2.35, 0.02)
+    sideShape.quadraticCurveTo(2.58, 0.48, 2.38, 0.88)
+    sideShape.quadraticCurveTo(1.5, 1.18, 0.2, 1.24)
+    sideShape.lineTo(-1.92, 1.28)
+    sideShape.lineTo(-4.65, 1.22)
+    sideShape.quadraticCurveTo(-4.95, 0.7, -4.8, 0.02)
+
+    const sideGeo = new THREE.ExtrudeGeometry(sideShape, {
+      depth: 0.46,
+      bevelEnabled: true,
+      bevelThickness: 0.07,
+      bevelSize: 0.06,
+      bevelSegments: 3,
+    })
+    sideGeo.rotateY(-Math.PI / 2)
+    ;[-2.35, 2.81].forEach(xPos => {
+      const sidePanel = new THREE.Mesh(sideGeo, paintMat())
+      sidePanel.position.set(xPos, 0, 0)
+      chassis.add(sidePanel)
+    })
+
+    // Torres internas dos amortecedores
+    ;[-2.25, 2.25].forEach(x => {
+      const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.48, 0.7, 24), paintMat())
+      tower.position.set(x, 0.55, -0.6)
       chassis.add(tower)
-
-      const topMount = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.08, 16), mat(0x1b2028))
-      topMount.position.set(x * 0.83, 0.92, -0.6)
+      const topMount = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.08, 16), mat(0x1b2028))
+      topMount.position.set(x, 0.92, -0.6)
       chassis.add(topMount)
     })
 
-    const firewall = new THREE.Mesh(new THREE.BoxGeometry(5.6, 1.35, 0.24), mat(0x181c24, { roughness: 0.7 }))
-    firewall.position.set(0, 0.45, -2.05)
+    // Parede corta-fogo + churrasqueira
+    const firewall = new THREE.Mesh(new THREE.BoxGeometry(5.1, 1.32, 0.24), mat(0x161a22, { roughness: 0.7 }))
+    firewall.position.set(0, 0.45, -2.02)
     chassis.add(firewall)
-
-    const cowl = new THREE.Mesh(new THREE.BoxGeometry(5.4, 0.22, 0.55), mat(0x20252f, { roughness: 0.65 }))
-    cowl.position.set(0, 1.15, -1.85)
+    const cowl = new THREE.Mesh(new THREE.BoxGeometry(5.1, 0.2, 0.52), mat(0x1d222c, { roughness: 0.6 }))
+    cowl.position.set(0, 1.16, -1.85)
     chassis.add(cowl)
 
-    // Barra anti-torção (em V no padrão/R34/RX7, reta transversal no Evo)
+    // Barra anti-torção
     const braces = estiloJdm === 'evo'
       ? [[-2.24, 0.98, -0.6, 2.24, 0.98, -0.6]]
       : [[-2.24, 0.94, -0.6, 0, 1.16, -1.7], [2.24, 0.94, -0.6, 0, 1.16, -1.7]]
@@ -180,31 +207,128 @@ export default function Cofre3D({ sel, hov, onSel, onHov }) {
       chassis.add(brace)
     })
 
-    const frontBeam = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.22, 0.36), mat(0x222731, { metalness: 0.6 }))
-    frontBeam.position.set(0, 1.02, 2.02)
+    // Para-choque dianteiro aerodinâmico (com boca central preta para o intercooler e asas laterais pintadas)
+    const splitter = new THREE.Mesh(new THREE.BoxGeometry(5.75, 0.1, 0.82), blackAeroMat())
+    splitter.position.set(0, -0.1, 2.25)
+    chassis.add(splitter)
+
+    const frontMouth = new THREE.Mesh(new THREE.BoxGeometry(2.55, 0.68, 0.28), blackAeroMat())
+    frontMouth.position.set(0, 0.3, 2.38)
+    chassis.add(frontMouth)
+
+    // Ponteiras laterais pintadas do para-choque (visual exato da foto VeilSide!)
+    ;[-1.98, 1.98].forEach(x => {
+      const cheek = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.78, 0.56), paintMat())
+      cheek.position.set(x, 0.36, 2.26)
+      chassis.add(cheek)
+    })
+    const frontBeam = new THREE.Mesh(new THREE.BoxGeometry(5.3, 0.18, 0.32), estiloJdm === 'rx7' ? blackAeroMat() : paintMat())
+    frontBeam.position.set(0, 0.84, 2.28)
     chassis.add(frontBeam)
-    const frontBumper = new THREE.Mesh(new THREE.BoxGeometry(5.85, 0.55, 0.32), paintMat())
-    frontBumper.position.set(0, 0.22, 2.22)
-    chassis.add(frontBumper)
-    ;[-2.25, 2.25].forEach(x => {
-      const hl = new THREE.Mesh(
-        new THREE.BoxGeometry(0.92, 0.28, 0.25),
-        mat(0xdce8ff, { emissive: 0x3b587a, emissiveIntensity: 0.45, roughness: 0.15 })
-      )
-      hl.position.set(x, 0.72, 2.15)
-      chassis.add(hl)
+
+    // Faróis esportivos angulados com projetores duplos (estilo RX-7 / R34 / Evo)
+    ;[-1.92, 1.92].forEach(x => {
+      const hlGroup = new THREE.Group()
+      hlGroup.position.set(x, 0.94, 2.18)
+      hlGroup.rotation.x = 0.24
+      hlGroup.rotation.y = x < 0 ? 0.14 : -0.14
+      const lens = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.28, 0.42), mat(0xcfe0f5, { transparent: true, opacity: 0.72, roughness: 0.1 }))
+      const housing = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.22, 0.34), blackAeroMat())
+      hlGroup.add(housing, lens)
+      ;[-0.24, 0.24].forEach(dx => {
+        const proj = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.085, 0.085, 0.08, 16),
+          mat(0xffffff, { emissive: 0x99ccff, emissiveIntensity: 0.85 })
+        )
+        proj.rotation.x = Math.PI / 2
+        proj.position.set(dx, 0, 0.18)
+        hlGroup.add(proj)
+      })
+      chassis.add(hlGroup)
     })
 
-    // ==================== 2. CAPÔ ARTICULADO ====================
+    // Cabine completa atrás do cofre (Para-brisa, teto, retrovisores, traseira e aerofólio!)
+    const windshield = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.07, 1.85), glassMat())
+    windshield.position.set(0, 1.72, -2.55)
+    windshield.rotation.x = 0.56
+    chassis.add(windshield)
+
+    const roofColor = estiloJdm === 'rx7' ? blackAeroMat() : paintMat()
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(4.35, 0.14, 1.95), roofColor)
+    roof.position.set(0, 2.22, -3.75)
+    chassis.add(roof)
+
+    const rearGlass = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.08, 1.7), glassMat())
+    rearGlass.position.set(0, 1.78, -4.7)
+    rearGlass.rotation.x = -0.52
+    chassis.add(rearGlass)
+
+    const rearDeck = new THREE.Mesh(new THREE.BoxGeometry(5.1, 0.65, 1.3), estiloJdm === 'rx7' ? blackAeroMat() : paintMat())
+    rearDeck.position.set(0, 1.0, -4.9)
+    chassis.add(rearDeck)
+
+    // Retrovisores laterais
+    ;[-2.75, 2.75].forEach(x => {
+      const mirror = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.2, 0.28), paintMat())
+      mirror.position.set(x, 1.35, -2.1)
+      chassis.add(mirror)
+    })
+
+    // Aerofólio traseiro JDM
+    const wingBlade = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.08, 0.52), blackAeroMat())
+    wingBlade.position.set(0, 1.95, -5.25)
+    wingBlade.rotation.x = 0.14
+    chassis.add(wingBlade)
+    ;[-1.6, 1.6].forEach(x => {
+      const strut = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.68, 0.25), blackAeroMat())
+      strut.position.set(x, 1.58, -5.2)
+      chassis.add(strut)
+    })
+
+    // 4 Rodas completas (Pneus + Aros + Discos de freio + Pinças)
+    const rimMat = mat(estiloJdm === 'r34' ? 0xd99a2b : 0xb8c0cc, { metalness: 0.8, roughness: 0.25 })
+    ;[[-2.58, 0.55], [2.58, 0.55], [-2.58, -3.6], [2.58, -3.6]].forEach(([wx, wz]) => {
+      const wg = new THREE.Group()
+      wg.position.set(wx, 0.04, wz)
+      const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 0.44, 28), mat(0x13161b, { roughness: 0.85, metalness: 0.1 }))
+      tire.rotation.z = Math.PI / 2
+      const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.46, 20), rimMat)
+      rim.rotation.z = Math.PI / 2
+      const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.48, 12), mat(0x1b2028))
+      hub.rotation.z = Math.PI / 2
+      wg.add(tire, rim, hub)
+      chassis.add(wg)
+    })
+
+    // ==================== 2. CAPÔ ESCULPIDO E ARTICULADO ====================
     const hoodPivot = new THREE.Group()
-    hoodPivot.position.set(0, 1.24, -1.92)
+    hoodPivot.position.set(0, 1.26, -1.9)
     scene.add(hoodPivot)
 
-    const hoodPanel = add('capo', new THREE.Mesh(new THREE.BoxGeometry(5.5, 0.08, 4.15), paintMat()))
-    hoodPanel.position.set(0, 0.04, 2.08)
+    const hoodMat = estiloJdm === 'rx7' ? blackAeroMat() : paintMat()
+    const hoodPanel = add('capo', new THREE.Mesh(new THREE.BoxGeometry(4.95, 0.09, 4.18), hoodMat))
+    hoodPanel.position.set(0, 0.02, 2.08)
+    hoodPanel.rotation.x = 0.055
     hoodPivot.add(hoodPanel)
-    const hoodLiner = add('capo', new THREE.Mesh(new THREE.BoxGeometry(4.9, 0.04, 3.6), mat(0x181b21, { roughness: 0.9, metalness: 0.1 })))
-    hoodLiner.position.set(0, -0.01, 2.05)
+
+    if (estiloJdm === 'evo') {
+      // Entrada de ar clássica do capô do Lancer Evo
+      const scoop = add('capo', new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.1, 0.65), blackAeroMat()))
+      scoop.position.set(0, 0.04, 2.45)
+      hoodPivot.add(scoop)
+    } else if (estiloJdm === 'rx7') {
+      // Faixas laterais laranja nas bordas do capô VeilSide
+      ;[-2.1, 2.1].forEach(x => {
+        const edge = add('capo', new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.1, 4.12), paintMat()))
+        edge.position.set(x, 0.025, 2.08)
+        edge.rotation.x = 0.055
+        hoodPivot.add(edge)
+      })
+    }
+
+    const hoodLiner = add('capo', new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.04, 3.6), mat(0x15181e, { roughness: 0.9, metalness: 0.1 })))
+    hoodLiner.position.set(0, -0.04, 2.05)
+    hoodLiner.rotation.x = 0.055
     hoodPivot.add(hoodLiner)
 
     // ==================== 3. ARQUITETURA ESPECÍFICA DO MOTOR E SISTEMAS ====================
