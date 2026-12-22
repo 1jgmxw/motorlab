@@ -87,8 +87,8 @@ export default function Cofre3D({ sel, hov, onSel, onHov }) {
     el.appendChild(renderer.domElement)
 
     const scene = new THREE.Scene()
-    scene.background = new THREE.Color(0x0d1117)
-    scene.fog = new THREE.FogExp2(0x0d1117, 0.022)
+    scene.background = new THREE.Color(0x141518)
+    scene.fog = new THREE.FogExp2(0x141518, 0.02)
 
     const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100)
     camera.position.set(...PRESETS.geral[0])
@@ -745,7 +745,7 @@ export default function Cofre3D({ sel, hov, onSel, onHov }) {
             m.material.depthWrite = true
           }
           if (id === s) {
-            m.material.emissive.setHex(0xe53935)
+            m.material.emissive.setHex(0xe05a2b)
             m.material.emissiveIntensity = 0.55
           } else if (id === h) {
             m.material.emissive.setHex(0x4aa3df)

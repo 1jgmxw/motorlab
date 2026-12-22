@@ -149,8 +149,8 @@ export default function Motor3D({ sel, hov, relIds = [], onSel, onHov }) {
     el.appendChild(renderer.domElement)
 
     const scene = new THREE.Scene()
-    scene.background = new THREE.Color(0x0f1319)
-    scene.fog = new THREE.FogExp2(0x0f1319, 0.024)
+    scene.background = new THREE.Color(0x141518)
+    scene.fog = new THREE.FogExp2(0x141518, 0.022)
 
     const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100)
     camera.position.set(...PRESETS.geral[0])
@@ -584,7 +584,7 @@ export default function Motor3D({ sel, hov, relIds = [], onSel, onHov }) {
 
           // Emissivo
           if (id === s) {
-            m.material.emissive.setHex(0xe53935)
+            m.material.emissive.setHex(0xe05a2b)
             m.material.emissiveIntensity = 0.65
           } else if (id === h) {
             m.material.emissive.setHex(id === 'tampa' ? 0x4aa3df : 0x7c8a9e)

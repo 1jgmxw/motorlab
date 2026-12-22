@@ -23,7 +23,7 @@ const vistas = [
 
 const dicas = {
   cofre3d: 'Explore o cofre inteiro do carro em 3D: passe o mouse sobre qualquer sistema, tire a capa plástica do motor para ver bobinas e injetores e acelere para ver tudo funcionando.',
-  '3d': 'Modelo interno de 4 cilindros DOHC em corte. Passe o mouse nas peças, abra a tampa de válvulas e acompanhe pistões, molas, cames e combustão.',
+  '3d': 'Modelo interno DOHC em corte (4 ou 6 cilindros em linha). Passe o mouse nas peças, abra a tampa de válvulas e acompanhe pistões, molas, cames e combustão.',
   corte: 'Corte de um cilindro (PMS ↔ PMI). Clique em qualquer peça para ver sua ficha ou ligue a animação.',
   cima: 'Esquema simplificado de cima mostrando onde cada conjunto fica e o caminho do ar, da água e dos gases.',
 }
