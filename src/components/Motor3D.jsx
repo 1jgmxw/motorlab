@@ -864,6 +864,12 @@ export default function Motor3D({ sel, hov, relIds = [], onSel, onHov }) {
         </button>
       </div>
 
+      {sel && componentes.find(x => x.id === sel) && (
+        <div className="touch-sel-bar">
+          <b>{componentes.find(x => x.id === sel).nome}:</b> {componentes.find(x => x.id === sel).funcao}
+        </div>
+      )}
+
       {maisControles && (
         <div style={{ padding: '12px 14px', background: 'var(--surface)', borderRadius: 10, border: '1px solid var(--line)', marginTop: 8 }}>
           <div className="ctl3d" style={{ marginTop: 0 }}>

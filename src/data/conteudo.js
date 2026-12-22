@@ -138,6 +138,71 @@ Object.assign(conteudo, {
    { q: 'Como um HEV comum recarrega a bateria?', o: ['Na tomada','Frenagem regenerativa e motor a combustão','Painel solar'], c: 1, e: 'O HEV comum não liga na tomada: usa a frenagem regenerativa e o próprio motor.' },
    { q: 'Qual híbrido não consegue andar apenas com eletricidade?', o: ['Híbrido leve (mild)','Híbrido completo','Elétrico puro'], c: 0, e: 'O híbrido leve ajuda o motor, mas não move o carro só com o elétrico.' },
   ]},
+ 'm1-a4': { f: [F.doe, F.pdf],
+  objetivo: 'Entender o que é cilindrada (volume deslocado) e como diâmetro, curso e número de cilindros definem o tamanho do motor.',
+  intro: 'Quando falamos em um motor "1.0" ou "2.0", estamos falando da cilindrada total: o volume somado que todos os pistões deslocam ao ir do ponto morto inferior (PMI) ao ponto morto superior (PMS).',
+  secoes: [
+   { t: 'Como calcular', p: 'Cada cilindro é um tubo circular. Seu volume deslocado depende da área do círculo (diâmetro / bore) multiplicada pela distância percorrida pelo pistão (curso / stroke). Multiplicando pelo número de cilindros temos a cilindrada total em cm³ (1.000 cm³ = 1,0 litro).' },
+   { t: 'Motor quadrado, subquadrado e superquadrado', p: 'Se diâmetro e curso são parecidos, o motor é "quadrado". Quando o diâmetro é maior que o curso (superquadrado), cabem válvulas maiores e o motor gira alto com facilidade. Quando o curso é maior (subquadrado), favorece torque em médias e baixas rotações.' },
+  ],
+  pratica: 'Use o simulador "Cilindrada e Compressão" na aba Simuladores para alterar diâmetro, curso e número de cilindros em tempo real.',
+  resumo: ['1.000 cm³ equivalem a 1,0 litro.', 'Cilindrada unitária = área do cilindro × curso do pistão.', 'Relação diâmetro/curso influencia o comportamento em baixa ou alta rotação.'],
+  quiz: [
+   { q: 'Um motor de 4 cilindros com 500 cm³ por cilindro tem qual cilindrada total?', o: ['1,0 L','2,0 L','4,0 L'], c: 1, e: '4 × 500 cm³ = 2.000 cm³, ou 2,0 litros.' },
+   { q: 'Qual característica favorece motores de alto giro?', o: ['Diâmetro maior que o curso (superquadrado)','Curso muito longo','Menos válvulas'], c: 0, e: 'Diâmetro maior reduz a velocidade média do pistão no mesmo RPM e permite válvulas maiores.' },
+  ]},
+ 'm1-a6': { f: [F.doe, F.pdf],
+  objetivo: 'Compreender o conceito de taxa de compressão e sua relação com eficiência térmica e combustível.',
+  intro: 'A taxa de compressão compara o volume total do cilindro quando o pistão está embaixo (PMI) com o volume restante da câmara quando o pistão está no topo (PMS).',
+  secoes: [
+   { t: 'Por que comprimir mais?', p: 'Comprimir mais a mistura ar-combustível faz com que a expansão da queima aproveite melhor a energia térmica, aumentando eficiência e torque. Motores a gasolina/flex costumam operar entre 9,5:1 e 13:1.' },
+   { t: 'Limite de detonação e Diesel', p: 'Se a taxa for alta demais para a octanagem do combustível, a mistura pode detonar antes da hora ("batida de pino"). Já o motor Diesel comprime apenas ar em taxas de 16:1 a 22:1 justamente para gerar autoignição.' },
+  ],
+  pratica: 'No simulador de Cilindrada e Compressão, diminua o volume da câmara (Vc) e observe como a taxa sobe rapidamente.',
+  resumo: ['Taxa = (Vd + Vc) ÷ Vc.', 'Maior taxa aumenta eficiência, mas exige combustível compatível (octanagem).', 'Diesel usa taxas bem maiores que o ciclo Otto.'],
+  quiz: [
+   { q: 'O que acontece ao reduzir o volume da câmara de combustão no PMS?', o: ['A taxa de compressão diminui','A taxa de compressão aumenta','A cilindrada dobra'], c: 1, e: 'Com menos espaço sobrando no PMS, a mesma massa de ar é comprimida em um volume menor.' },
+   { q: 'Por que motores turbo costumam ter taxa estática um pouco menor?', o: ['Para evitar detonação com o ar já pressurizado','Para gastar mais combustível','Porque não têm câmara'], c: 0, e: 'O turbo já empurra ar sob pressão para dentro; uma taxa estática moderada mantém a pressão final segura.' },
+  ]},
+ 'm2-a7': { f: [F.doe, F.pdf],
+  objetivo: 'Dominar os quatro tempos do motor a combustão interna e o papel das válvulas e do pistão em cada fase.',
+  intro: 'Um ciclo completo de quatro tempos dura duas voltas completas do virabrequim (720°), enquanto o comando de válvulas dá apenas uma volta (360°).',
+  secoes: [
+   { t: '1. Admissão e 2. Compressão', p: 'Na admissão (0° a 180°), a válvula de admissão abre e o pistão desce puxando ar. Na compressão (180° a 360°), as duas válvulas fecham e o pistão sobe comprimindo e aquecendo a carga.' },
+   { t: '3. Combustão e 4. Escape', p: 'Perto de 360°, a vela gera a faísca (ou o diesel é injetado), empurrando o pistão para baixo até 540° — único tempo que gera trabalho. De 540° a 720°, a válvula de escape abre e o pistão expulsa os gases.' },
+  ],
+  pratica: 'Abra o Laboratório Virtual ou o Modelo 3D Interno na Anatomia para ver os 4 cilindros executando fases defasadas (1-3-4-2).',
+  resumo: ['Ciclo completo = 720° (2 voltas do virabrequim).', 'Apenas a combustão/expansão gera trabalho útil.', 'Comando gira na metade da rotação do virabrequim.'],
+  quiz: [
+   { q: 'Quantos graus o virabrequim gira para completar os quatro tempos em um cilindro?', o: ['360°','540°','720°'], c: 2, e: 'São duas voltas completas (2 × 360° = 720°) para admissão, compressão, combustão e escape.' },
+   { q: 'Qual é o único tempo que gera trabalho mecânico positivo?', o: ['Admissão','Compressão','Combustão e expansão'], c: 2, e: 'Nos outros três tempos, o motor consome energia do volante e dos demais cilindros.' },
+  ]},
+ 'm4-a3': { f: [F.doe],
+  objetivo: 'Entender como o turbocompressor aproveita os gases de escape para aumentar a potência sem aumentar a cilindrada.',
+  intro: 'Um motor aspirado depende apenas do vácuo criado pelo pistão para puxar ar. O turbocompressor força mais ar para dentro dos cilindros.',
+  secoes: [
+   { t: 'Turbina e compressor no mesmo eixo', p: 'Os gases quentes que saem pelo escapamento giram a roda da turbina a altíssimas rotações. Ligada pelo mesmo eixo, a roda compressora suga ar filtrado e o comprime na admissão.' },
+   { t: 'Turbo lag e Wastegate', p: 'Em giros baixos, há pouco fluxo de escape para embalar a turbina (atraso conhecido como turbo lag). Quando a pressão atinge o limite seguro, a válvula wastegate abre e desvia parte dos gases.' },
+  ],
+  pratica: 'Teste a Simulação B no Laboratório Virtual variando RPM, carga e pressão alvo da wastegate.',
+  resumo: ['Turbina (lado quente) aciona o compressor (lado frio).', 'Mais ar comprimido permite queimar mais combustível.', 'Wastegate limita a pressão máxima de boost.'],
+  quiz: [
+   { q: 'O que aciona a turbina do turbocompressor?', o: ['A correia dentada','Os gases quentes do escapamento','O motor de partida'], c: 1, e: 'A turbina aproveita a energia térmica e cinética dos gases de escape.' },
+   { q: 'Para que serve a válvula wastegate?', o: ['Esfriar o óleo','Limitar a pressão máxima do turbo desviando gases da turbina','Injetar combustível'], c: 1, e: 'Ao atingir a pressão alvo, a wastegate desvia parte do escape para evitar sobrepressão.' },
+  ]},
+ 'm4-a4': { f: [F.doe],
+  objetivo: 'Compreender por que o intercooler é essencial em motores turbo e como a pressão (boost) afeta a densidade do ar.',
+  intro: 'Ao comprimir o ar no turbo, sua temperatura sobe bastante — e ar quente é menos denso (tem menos oxigênio por volume) e favorece detonação.',
+  secoes: [
+   { t: 'O papel do Intercooler', p: 'O intercooler é um trocador de calor montado na frente do carro. O ar comprimido quente passa por seus dutos internos enquanto o ar externo resfria as aletas, baixando a temperatura antes de entrar no motor.' },
+   { t: 'Pressão de turbo (bar / PSI)', p: 'Com ar mais frio e denso, cabe mais oxigênio no cilindro para a mesma pressão de boost, gerando mais potência com segurança térmica.' },
+  ],
+  pratica: 'Na Simulação B do Laboratório Virtual, desligue a opção "Intercooler ativo" e compare a temperatura de admissão e o ganho de massa de ar.',
+  resumo: ['Comprimir o ar o aquece.', 'Intercooler resfria o ar comprimido, aumentando sua densidade.', 'Reduz risco de detonação e melhora rendimento.'],
+  quiz: [
+   { q: 'Por que resfriar o ar comprimido no intercooler gera mais potência?', o: ['Porque ar frio é mais denso e traz mais oxigênio','Porque o intercooler injeta gasolina','Porque reduz a cilindrada'], c: 0, e: 'Ar mais frio ocupa menos volume por molécula, colocando mais oxigênio no cilindro.' },
+   { q: 'Onde o intercooler costuma ficar instalado?', o: ['Dentro do cárter','Na dianteira do carro, para receber ar externo','No tanque de combustível'], c: 1, e: 'Fica na frente do carro (geralmente abaixo/ao lado do radiador) para aproveitar o vento.' },
+  ]},
 })
 conteudo['m1-a1'].f = [F.doe, F.pdf]
 conteudo['m1-a2'].f = [F.pdf]

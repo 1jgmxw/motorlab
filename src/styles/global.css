@@ -278,6 +278,8 @@ input[type=range].fill::-moz-range-thumb{width:14px;height:14px;border-radius:50
 .hover3d-card p{margin:0 0 4px;font-size:.82rem;line-height:1.35;color:#d2d8e2}
 .hover3d-card small{display:block;font-size:.74rem;color:var(--blue);font-weight:600}
 .anat-grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(300px,380px);gap:18px;align-items:start;margin:12px 0}
+.touch-sel-bar{margin-top:10px;padding:9px 12px;border-radius:8px;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--red);font-size:.86rem;line-height:1.4;color:#d8dee8}
+.touch-sel-bar b{color:#fff}
 @media(max-width:960px){.anat-grid{grid-template-columns:1fr}}
 .tag3d{position:absolute;top:10px;left:10px;background:rgba(9,11,15,.84);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.84rem;pointer-events:none;color:#fff}
 .tag3d.dir{left:auto;right:10px;display:flex;align-items:center;gap:7px}.tag3d i{width:9px;height:9px;border-radius:50%;display:inline-block}

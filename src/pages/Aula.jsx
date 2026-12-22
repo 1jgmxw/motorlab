@@ -27,7 +27,7 @@ export default function Aula({ id, progresso }) {
       {c.secoes.map(s => <section key={s.t}><h2>{s.t}</h2><p>{s.p}</p></section>)}
       <h2>Na prática</h2><p className="nota">{c.pratica}</p>
       <h2>Resumo</h2><ul>{c.resumo.map(r => <li key={r}>{r}</li>)}</ul>
-      <Quiz id={id} quiz={c.quiz} onNota={progresso.nota} />
+      <Quiz key={id} id={id} quiz={c.quiz} onNota={progresso.nota} />
       {c.f && <><h2>Fontes de referência</h2><p className="sub" style={{ fontSize: '.9rem' }}>Texto escrito em português a partir destas fontes públicas. Consulte-as para o conteúdo original.</p><ul>{c.f.map(x => <li key={x.u}><a href={x.u} target="_blank" rel="noreferrer" style={{ color: 'var(--red)' }}>{x.n}</a></li>)}</ul></>}
       <p><button className="btn" onClick={() => progresso.alternar(id)}>{feita ? '✔ Concluída (desmarcar)' : 'Marcar como concluída'}</button></p></>}
     <p style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>

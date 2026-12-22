@@ -41,10 +41,11 @@ export default function Cofre3D({ sel, hov, onSel, onHov }) {
   const tipRef = useRef(null)
   const api = useRef(null)
 
-  const S = useRef({ capoAberto: true, capaRemovida: false, rpmModo: 1, fluxos: true, xrayMotor: false })
+  const S = useRef({ capoAberto: true, capoXray: false, capaRemovida: false, rpmModo: 1, fluxos: true, xrayMotor: false })
   const cb = useRef({})
 
   const [capoAberto, setCapoAberto] = useState(true)
+  const [capoXray, setCapoXray] = useState(false)
   const [capaRemovida, setCapaRemovida] = useState(false)
   const [rpmModo, setRpmModo] = useState(1) // 0 = desligado, 1 = marcha lenta, 3.2 = acelerando
   const [fluxos, setFluxos] = useState(true)
@@ -585,15 +586,21 @@ export default function Cofre3D({ sel, hov, onSel, onHov }) {
     ]
 
     // ==================== 13. DESTAQUE, RAYCASTING & ANIMAÇÃO ====================
-    const aplicarVisual = (s, h, xrayOn) => {
+    const aplicarVisual = (s, h, xrayOn, hoodXray = S.current.capoXray) => {
       Object.entries(parts).forEach(([id, ms]) =>
         ms.forEach(m => {
-          if (id === 'motor' && xrayOn) {
+          if (id === 'capo' && hoodXray) {
+            m.material.transparent = true
+            m.material.opacity = 0.18
+            m.material.depthWrite = false
+          } else if (id === 'motor' && xrayOn) {
             m.material.transparent = true
             m.material.opacity = 0.24
+            m.material.depthWrite = true
           } else {
             m.material.transparent = m.userData.baseTrans
             m.material.opacity = m.userData.baseOp
+            m.material.depthWrite = true
           }
           if (id === s) {
             m.material.emissive.setHex(0xe53935)
@@ -625,7 +632,7 @@ export default function Cofre3D({ sel, hov, onSel, onHov }) {
       const r = renderer.domElement.getBoundingClientRect()
       ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1)
       ray.setFromCamera(ptr, camera)
-      const hits = ray.intersectObjects(scene.children, true).filter(h => h.object.userData.id && h.object.visible)
+      const hits = ray.intersectObjects(scene.children, true).filter(h => h.object.userData.id && h.object.visible && !(S.current.capoXray && h.object.userData.id === 'capo'))
       return hits[0] ? hits[0].object.userData.id : null
     }
 
@@ -757,14 +764,18 @@ export default function Cofre3D({ sel, hov, onSel, onHov }) {
   }, [])
 
   useEffect(() => { S.current.capoAberto = capoAberto }, [capoAberto])
+  useEffect(() => {
+    S.current.capoXray = capoXray
+    api.current?.aplicarVisual(sel, hov, xrayMotor, capoXray)
+  }, [capoXray])
   useEffect(() => { S.current.capaRemovida = capaRemovida }, [capaRemovida])
   useEffect(() => { S.current.rpmModo = rpmModo }, [rpmModo])
   useEffect(() => { S.current.fluxos = fluxos }, [fluxos])
   useEffect(() => {
     S.current.xrayMotor = xrayMotor
-    api.current?.aplicarVisual(sel, hov, xrayMotor)
+    api.current?.aplicarVisual(sel, hov, xrayMotor, capoXray)
   }, [xrayMotor])
-  useEffect(() => { api.current?.aplicarVisual(sel, hov, xrayMotor) }, [sel, hov])
+  useEffect(() => { api.current?.aplicarVisual(sel, hov, xrayMotor, capoXray) }, [sel, hov])
 
   const irPara = k => {
     setPresetAtivo(k)
@@ -888,19 +899,28 @@ export default function Cofre3D({ sel, hov, onSel, onHov }) {
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+          <button className={'chip' + (capoXray ? ' on' : '')} onClick={() => setCapoXray(x => !x)}>
+            Capô Raio-X
+          </button>
           <button className={'chip' + (fluxos ? ' on' : '')} onClick={() => setFluxos(f => !f)}>
             <Wind size={14} style={{ verticalAlign: 'middle', marginRight: 5 }} />
-            Fluxos (Ar, Água, Escape, Elétrica)
+            Fluxos
           </button>
           <button className={'chip' + (xrayMotor ? ' on' : '')} onClick={() => setXrayMotor(x => !x)}>
             <Eye size={14} style={{ verticalAlign: 'middle', marginRight: 5 }} />
             Ver pistões dentro
           </button>
-          <button className="chip" onClick={() => { setCapoAberto(true); setCapaRemovida(false); irPara('geral') }}>
+          <button className="chip" onClick={() => { setCapoAberto(true); setCapoXray(false); setCapaRemovida(false); irPara('geral') }}>
             <RotateCcw size={13} style={{ verticalAlign: 'middle', marginRight: 4 }} /> Resetar
           </button>
         </div>
       </div>
+
+      {sel && cofre.find(x => x.id === sel) && (
+        <div className="touch-sel-bar">
+          <b>{cofre.find(x => x.id === sel).nome}:</b> {cofre.find(x => x.id === sel).faz}
+        </div>
+      )}
 
       {fluxos && (
         <div className="leg" style={{ marginTop: 6 }}>

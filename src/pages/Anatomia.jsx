@@ -59,15 +59,19 @@ export default function Anatomia() {
 
   const c = sel && componentes.find(x => x.id === sel)
   const relIds = !des && c ? c.rel.map(n => componentes.find(x => x.nome === n)?.id).filter(Boolean) : []
+  const ehCofre = vista === 'cofre3d' || vista === 'cima'
   const mudar = v => { setVista(v); setDes(null); setHov(null); setHovC(null) }
-  const iniciar = () => { setSel(null); setDes({ ordem: embaralhar(componentes.map(x => x.id)).slice(0, 8), i: 0, acertos: 0, resp: null }) }
+  const iniciar = () => {
+    const lista = ehCofre ? cofre.map(x => x.id) : componentes.map(x => x.id)
+    if (ehCofre) setSelC(null); else setSel(null)
+    setDes({ ordem: embaralhar(lista).slice(0, Math.min(8, lista.length)), i: 0, acertos: 0, resp: null })
+  }
   const responder = id => setDes(d => (d.resp || d.i >= d.ordem.length ? d : { ...d, resp: { id, ok: id === d.ordem[d.i] }, acertos: d.acertos + (id === d.ordem[d.i] ? 1 : 0) }))
 
   const faseAtual = Math.floor((phi % 720) / 180) % 4
-  const ehCofre = vista === 'cofre3d' || vista === 'cima'
 
-  const painel = ehCofre ? <DetalheConjunto key={selC} c={cofre.find(x => x.id === selC) || cofre[0]} onSel={setSelC} />
-    : des ? <Desafio des={des} onAvancar={() => setDes(d => ({ ...d, i: d.i + 1, resp: null }))} onReiniciar={iniciar} onSair={() => { setDes(null); setSel('pistao') }} />
+  const painel = des ? <Desafio des={des} tipo={ehCofre ? 'cofre' : 'peca'} onAvancar={() => setDes(d => ({ ...d, i: d.i + 1, resp: null }))} onReiniciar={iniciar} onSair={() => { setDes(null); if (ehCofre) setSelC('motor'); else setSel('pistao') }} />
+    : ehCofre ? <DetalheConjunto key={selC} c={cofre.find(x => x.id === selC) || cofre[0]} onSel={setSelC} />
     : c ? <DetalhePeca key={c.id} c={c} e={eng[c.id]} onSel={setSel} /> : <div className="card"><p className="sub">Clique em uma peça para ver sua ficha.</p></div>
 
   return (
@@ -77,11 +81,9 @@ export default function Anatomia() {
           <h1>Anatomia do motor</h1>
           <p className="sub" style={{ margin: 0 }}>Explore o cofre inteiro do carro em 3D, entre no motor interno ou veja o corte didático.</p>
         </div>
-        {vista === 'corte' && (
-          <button className={'btn' + (des ? '' : ' alt')} onClick={() => (des ? setDes(null) : iniciar())}>
-            {des ? 'Sair do desafio' : 'Modo desafio'}
-          </button>
-        )}
+        <button className={'btn' + (des ? '' : ' alt')} onClick={() => (des ? setDes(null) : iniciar())}>
+          {des ? 'Sair do desafio' : ehCofre ? 'Modo desafio (Cofre)' : 'Modo desafio'}
+        </button>
       </div>
 
       <div className="seg grande" role="tablist" aria-label="Modo de exploração">
@@ -121,13 +123,13 @@ export default function Anatomia() {
         <div className="card">
           {vista === 'cofre3d' && (
             <Suspense fallback={<p className="sub">Carregando o cofre 3D completo...</p>}>
-              <Cofre3D sel={selC} hov={hovC} onSel={setSelC} onHov={setHovC} />
+              <Cofre3D sel={des ? des.resp?.id ?? null : selC} hov={des ? null : hovC} onSel={des ? responder : setSelC} onHov={setHovC} />
             </Suspense>
           )}
 
           {vista === '3d' && (
             <Suspense fallback={<p className="sub">Carregando o modelo interno 3D...</p>}>
-              <Motor3D sel={sel} hov={hov} relIds={relIds} onSel={setSel} onHov={setHov} />
+              <Motor3D sel={des ? des.resp?.id ?? null : sel} hov={des ? null : hov} relIds={relIds} onSel={des ? responder : setSel} onHov={setHov} />
             </Suspense>
           )}
 
