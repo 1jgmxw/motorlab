@@ -11,6 +11,7 @@ import Simuladores from './pages/Simuladores.jsx'
 import Diagnostico from './pages/Diagnostico.jsx'
 import Questionarios from './pages/Questionarios.jsx'
 import Config from './pages/Config.jsx'
+import GaragemJDM from './pages/GaragemJDM.jsx'
 import ErroPagina from './components/ErroPagina.jsx'
 import EmBreve from './pages/EmBreve.jsx'
 import { useProgresso } from './utils/progresso.js'
@@ -28,6 +29,7 @@ export default function App() {
   else if (rota === '/anatomia') pg = <Anatomia />
   else if (rota.startsWith('/laboratorio')) pg = <Laboratorio inicial={rota.split('/')[2]} />
   else if (rota.startsWith('/simuladores')) pg = <Simuladores inicial={rota.split('/')[2]} />
+  else if (rota === '/jdm') pg = <GaragemJDM />
   else if (rota.startsWith('/diagnostico')) pg = <Diagnostico key={rota} cenario={rota.split('/')[2]} />
   else if (rota === '/questionarios') pg = <Questionarios progresso={progresso} />
   else if (rota === '/config') pg = <Config progresso={progresso} />

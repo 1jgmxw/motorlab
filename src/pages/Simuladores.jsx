@@ -27,6 +27,9 @@ const CURVAS = {
   livre: null,
   aspirado: [[1000, 130], [1500, 155], [2000, 172], [2500, 185], [3000, 195], [3500, 202], [4000, 208], [4500, 210], [5000, 204], [5500, 196], [6000, 185], [6500, 168], [7000, 145], [7500, 120], [8000, 95]],
   turbo: [[1000, 135], [1500, 220], [2000, 255], [2500, 260], [3000, 260], [3500, 260], [4000, 255], [4500, 242], [5000, 225], [5500, 205], [6000, 182], [6500, 155], [7000, 125], [7500, 100], [8000, 80]],
+  r34: [[1000, 170], [1500, 210], [2000, 260], [2500, 315], [3000, 360], [3500, 385], [4000, 392], [4500, 392], [5000, 385], [5500, 372], [6000, 355], [6500, 330], [7000, 300], [7500, 265], [8000, 230]],
+  evo: [[1000, 150], [1500, 205], [2000, 275], [2500, 340], [3000, 355], [3500, 355], [4000, 348], [4500, 335], [5000, 318], [5500, 298], [6000, 278], [6500, 255], [7000, 220], [7500, 180], [8000, 140]],
+  rx7: [[1000, 115], [1500, 150], [2000, 195], [2500, 235], [3000, 260], [3500, 275], [4000, 285], [4500, 292], [5000, 295], [5500, 290], [6000, 282], [6500, 272], [7000, 258], [7500, 240], [8000, 215]],
 }
 
 function interpCurva(pts, rpm) {
@@ -65,7 +68,13 @@ function Potencia() {
   const forca = torqueEfetivo < 120 ? 'pouca força de giro' : torqueEfetivo < 240 ? 'uma força de giro moderada' : 'muita força de giro, típica de subidas e retomadas'
   const nivel = torqueEfetivo < 120 ? 'Leve' : torqueEfetivo < 240 ? 'Moderado' : 'Alto'
   const extra =
-    modo === 'turbo'
+    modo === 'r34'
+      ? 'No Skyline R34 (RB26DETT), o torque cresce forte com os dois turbos paralelos e sustenta potência lá em cima perto de 7.000 RPM.'
+      : modo === 'evo'
+      ? 'No Lancer Evo (4G63T), o turbo Twin-Scroll entrega um pico de torque explosivo no meio de giro (3.000–4.000 RPM), ideal para retomadas e curvas.'
+      : modo === 'rx7'
+      ? 'No Mazda RX-7 (13B Rotativo), o torque é suave e o biturbo sequencial mantém fôlego constante até 7.500–8.000 RPM.'
+      : modo === 'turbo'
       ? 'No motor turbo, o torque máximo aparece cedo (entre 2.000 e 4.000 RPM) formando um "platô", o que garante retomadas fortes sem esticar tanto as marchas.'
       : modo === 'aspirado'
       ? 'No aspirado, o torque sobe gradualmente até cerca de 4.500 RPM, enquanto o pico de potência aparece mais perto de 6.000 RPM.'
@@ -84,8 +93,11 @@ function Potencia() {
         <span className="sub peq">Modo de simulação</span>
         <div className="seg" role="group" aria-label="Modo do gráfico">
           <button className={modo === 'livre' ? 'on' : ''} onClick={() => escolherModo('livre')}>Livre (didático)</button>
-          <button className={modo === 'aspirado' ? 'on' : ''} onClick={() => escolherModo('aspirado')}>Curva: 2.0 Aspirado</button>
-          <button className={modo === 'turbo' ? 'on' : ''} onClick={() => escolherModo('turbo')}>Curva: 1.4 Turbo</button>
+          <button className={modo === 'aspirado' ? 'on' : ''} onClick={() => escolherModo('aspirado')}>2.0 Aspirado</button>
+          <button className={modo === 'turbo' ? 'on' : ''} onClick={() => escolherModo('turbo')}>1.4 Turbo</button>
+          <button className={modo === 'r34' ? 'on' : ''} onClick={() => escolherModo('r34')}>JDM · Skyline R34</button>
+          <button className={modo === 'evo' ? 'on' : ''} onClick={() => escolherModo('evo')}>JDM · Lancer Evo</button>
+          <button className={modo === 'rx7' ? 'on' : ''} onClick={() => escolherModo('rx7')}>JDM · RX-7 13B</button>
         </div>
       </div>
 

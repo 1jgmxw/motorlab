@@ -47,6 +47,7 @@ export default function Cofre3D({ sel, hov, onSel, onHov }) {
   const [capoAberto, setCapoAberto] = useState(true)
   const [capoXray, setCapoXray] = useState(false)
   const [capaRemovida, setCapaRemovida] = useState(false)
+  const [estiloJdm, setEstiloJdm] = useState('padrao')
   const [rpmModo, setRpmModo] = useState(1) // 0 = desligado, 1 = marcha lenta, 3.2 = acelerando
   const [fluxos, setFluxos] = useState(true)
   const [xrayMotor, setXrayMotor] = useState(false)
@@ -144,7 +145,8 @@ export default function Cofre3D({ sel, hov, onSel, onHov }) {
     chassis.add(bayFloor)
 
     // Para-lamas laterais + torres de amortecedor vermelhas (visual esportivo da foto)
-    const paintMat = () => mat(0xc62828, { metalness: 0.52, roughness: 0.26 })
+    const bodyMats = []
+    const paintMat = () => { const m = mat(0xc62828, { metalness: 0.52, roughness: 0.26 }); bodyMats.push(m); return m }
     ;[-2.7, 2.7].forEach(x => {
       const fender = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.3, 4.2), paintMat())
       fender.position.set(x, 0.45, 0)
@@ -200,6 +202,7 @@ export default function Cofre3D({ sel, hov, onSel, onHov }) {
       new THREE.BoxGeometry(5.5, 0.08, 4.15),
       mat(0xc62828, { metalness: 0.55, roughness: 0.22 })
     ))
+    bodyMats.push(hoodPanel.material)
     hoodPanel.position.set(0, 0.04, 2.08)
     hoodPivot.add(hoodPanel)
 
@@ -624,7 +627,20 @@ export default function Cofre3D({ sel, hov, onSel, onHov }) {
     const onControlStart = () => { tween = null }
     controls.addEventListener('start', onControlStart)
 
-    api.current = { aplicarVisual, irPara }
+    const aplicarEstilo = est => {
+      const cfg =
+        est === 'evo'
+          ? { body: 0xd5dbe3, cover: 0xc62828, stripe: 0x11151c, badge: 0xe53935 }
+          : est === 'r34'
+          ? { body: 0x1956b8, cover: 0xb0b8c4, stripe: 0x4aa3df, badge: 0x4aa3df }
+          : { body: 0xc62828, cover: 0x2a303b, stripe: 0xe53935, badge: 0x4aa3df }
+      bodyMats.forEach(m => m.color.setHex(cfg.body))
+      valveCover.material.color.setHex(cfg.cover)
+      acStripe.material.color.setHex(cfg.stripe)
+      acBadge.material.color.setHex(cfg.badge)
+    }
+
+    api.current = { aplicarVisual, irPara, aplicarEstilo }
 
     const ray = new THREE.Raycaster()
     const ptr = new THREE.Vector2()
@@ -776,6 +792,10 @@ export default function Cofre3D({ sel, hov, onSel, onHov }) {
     api.current?.aplicarVisual(sel, hov, xrayMotor, capoXray)
   }, [xrayMotor])
   useEffect(() => { api.current?.aplicarVisual(sel, hov, xrayMotor, capoXray) }, [sel, hov])
+  useEffect(() => {
+    api.current?.aplicarEstilo(estiloJdm)
+    if (estiloJdm !== 'padrao') setCapaRemovida(true)
+  }, [estiloJdm])
 
   const irPara = k => {
     setPresetAtivo(k)
@@ -899,6 +919,11 @@ export default function Cofre3D({ sel, hov, onSel, onHov }) {
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+          <div className="seg" role="group" aria-label="Estilo do cofre">
+            {[['padrao', 'Padrão'], ['evo', 'Evo / Eclipse'], ['r34', 'Skyline R34']].map(([k, t]) => (
+              <button key={k} className={estiloJdm === k ? 'on' : ''} onClick={() => setEstiloJdm(k)}>{t}</button>
+            ))}
+          </div>
           <button className={'chip' + (capoXray ? ' on' : '')} onClick={() => setCapoXray(x => !x)}>
             Capô Raio-X
           </button>

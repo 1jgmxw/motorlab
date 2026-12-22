@@ -325,4 +325,21 @@ abbr[title]{text-decoration:underline dotted;cursor:help}
 .mini-bar{height:5px;background:#262c37;border-radius:999px;overflow:hidden;margin-top:6px}
 .mini-bar i{display:block;height:100%;border-radius:999px;transition:width .16s ease,background .2s ease}
 
+/* Garagem JDM */
+.jdm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:12px 0}
+.jdm-card{
+  text-align:left;cursor:pointer;font:inherit;color:var(--txt);
+  background:linear-gradient(180deg,rgba(30,36,46,.88),rgba(21,25,33,.95));
+  border:1px solid var(--line);border-radius:10px;padding:14px;
+  transition:border-color .18s,transform .15s,box-shadow .18s;
+}
+.jdm-card:hover{border-color:var(--jdm-cor,var(--red));transform:translateY(-2px)}
+.jdm-card.on{border-color:var(--jdm-cor,var(--red));box-shadow:0 0 0 1px var(--jdm-cor,var(--red)),0 10px 24px -14px rgba(0,0,0,.8)}
+.jdm-card-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.jdm-card h3{margin:0 0 4px;font-size:1.02rem;color:#fff}
+.jdm-card p{margin:0;font-size:.86rem;color:var(--mut);line-height:1.4}
+.specs-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.spec-row{display:flex;justify-content:space-between;gap:12px;padding:8px 10px;background:var(--surface);border:1px solid var(--line);border-radius:8px;font-size:.9rem}
+.spec-row span{color:var(--mut)}.spec-row b{color:#fff;text-align:right}
+
 @media(max-width:860px){.simgrid{grid-template-columns:1fr}}

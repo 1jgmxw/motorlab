@@ -5,10 +5,11 @@ import Atalhos from './Atalhos.jsx'
 import { fmt } from '../utils/formatar.js'
 
 const PRESETS = [
-  ['Marcha lenta', 1000, 15],
-  ['Turbo enchendo (Lag → Spool)', 2400, 85],
-  ['Plena carga (Boost alvo)', 4500, 100],
-  ['Alta rotação (Wastegate ativa)', 6500, 100],
+  ['Marcha lenta', 1000, 15, 1.0],
+  ['Turbo enchendo (Lag → Spool)', 2400, 85, 1.0],
+  ['Plena carga (Boost alvo)', 4500, 100, 1.0],
+  ['JDM · Evo / R34 (1,2 bar)', 5500, 100, 1.2],
+  ['Alta rotação (Wastegate ativa)', 6500, 100, 1.0],
 ]
 
 export default function TurboSim() {
@@ -50,11 +51,11 @@ export default function TurboSim() {
       </div>
 
       <div className="acoes" role="group" aria-label="Cenários de turbo" style={{ margin: '12px 0' }}>
-        {PRESETS.map(([t, r, c]) => (
+        {PRESETS.map(([t, r, c, b]) => (
           <button
             key={t}
-            className={'chip' + (rpm === r && carga === c ? ' on' : '')}
-            onClick={() => { setRpm(r); setCarga(c) }}
+            className={'chip' + (rpm === r && carga === c && alvo === b ? ' on' : '')}
+            onClick={() => { setRpm(r); setCarga(c); setAlvo(b) }}
           >
             {t}
           </button>

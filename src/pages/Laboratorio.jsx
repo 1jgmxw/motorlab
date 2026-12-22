@@ -3,6 +3,7 @@ import Dica from '../components/Dica.jsx'
 import MotorSVG from '../components/MotorSVG.jsx'
 import Slider from '../components/Slider.jsx'
 import TurboSim from '../components/TurboSim.jsx'
+import RotativoSim from '../components/RotativoSim.jsx'
 import { useAnimacao } from '../utils/useAnimacao.js'
 
 const etapasOtto = [
@@ -50,14 +51,14 @@ function telemetriaCiclo(phi, diesel) {
 }
 
 export default function Laboratorio({ inicial }) {
-  const [aba, setAba] = useState(inicial === 'turbo' ? 'turbo' : 'ciclo')
+  const [aba, setAba] = useState(inicial === 'turbo' ? 'turbo' : inicial === 'rotativo' ? 'rotativo' : 'ciclo')
   const [phi, setPhi] = useState(90)
   const [rodando, setRodando] = useState(true)
   const [vel, setVel] = useState(0.5)
   const [diesel, setDiesel] = useState(false)
 
   useEffect(() => {
-    if (inicial === 'turbo') setAba('turbo')
+    if (inicial === 'turbo' || inicial === 'rotativo') setAba(inicial)
   }, [inicial])
 
   useAnimacao(aba === 'ciclo' && rodando, vel, d => setPhi(p => (p + d) % 720))
@@ -73,10 +74,13 @@ export default function Laboratorio({ inicial }) {
 
       <div className="seg grande" role="tablist" aria-label="Simulações do laboratório">
         <button role="tab" aria-selected={aba === 'ciclo'} className={aba === 'ciclo' ? 'on' : ''} onClick={() => setAba('ciclo')}>
-          A · Ciclo de 4 tempos (Otto / Diesel)
+          A · Ciclo 4 tempos (Otto / Diesel)
         </button>
         <button role="tab" aria-selected={aba === 'turbo'} className={aba === 'turbo' ? 'on' : ''} onClick={() => setAba('turbo')}>
-          B · Turbocompressor e Intercooler
+          B · Turbocompressor
+        </button>
+        <button role="tab" aria-selected={aba === 'rotativo'} className={aba === 'rotativo' ? 'on' : ''} onClick={() => setAba('rotativo')}>
+          C · Motor Rotativo (RX-7)
         </button>
       </div>
 
@@ -165,10 +169,15 @@ export default function Laboratorio({ inicial }) {
             Simplificação didática: motores reais possuem avanço/atraso de abertura das válvulas (sobreposição) e avanço de ignição/injeção que variam conforme RPM e carga.
           </p>
         </>
-      ) : (
+      ) : aba === 'turbo' ? (
         <>
           <Dica>Ajuste RPM, pedal do acelerador e pressão da wastegate. Teste desligar o intercooler para entender por que resfriar o ar comprimido aumenta potência e segurança.</Dica>
           <TurboSim />
+        </>
+      ) : (
+        <>
+          <Dica>Observe como o rotor triangular do Mazda RX-7 executa admissão, compressão, combustão e escape ao mesmo tempo dentro da câmara.</Dica>
+          <RotativoSim />
         </>
       )}
     </>

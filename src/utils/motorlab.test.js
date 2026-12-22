@@ -9,6 +9,7 @@ import { componentes } from '../data/componentes.js'
 import { eng } from '../data/engenharia.js'
 import { cofre } from '../data/cofre.js'
 import { cenarios } from '../data/diagnostico.js'
+import { jdm } from '../data/jdm.js'
 
 describe('Cinemática do motor (MotorSVG)', () => {
   it('calcula PMS em 0° e 360° e PMI em 180°', () => {
@@ -85,6 +86,15 @@ describe('Integridade dos dados do MotorLab', () => {
     for (const id of ['m1-a4', 'm1-a6', 'm2-a7', 'm4-a3', 'm4-a4']) {
       expect(conteudo[id]).toBeDefined()
       expect(conteudo[id].quiz.length).toBeGreaterThan(0)
+    }
+  })
+
+  it('catálogo JDM possui especificações e links válidos', () => {
+    expect(jdm.length).toBeGreaterThanOrEqual(6)
+    for (const item of jdm) {
+      expect(item.specs.length).toBeGreaterThan(0)
+      expect(item.sim.startsWith('#/')).toBe(true)
+      expect(item.lab.startsWith('#/')).toBe(true)
     }
   })
 })

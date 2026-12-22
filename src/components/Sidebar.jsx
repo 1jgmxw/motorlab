@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { LayoutDashboard, Route, Cog, FlaskConical, Gauge, Stethoscope, ListChecks, BookA, TrendingUp, Settings, Menu, X } from 'lucide-react'
+import { LayoutDashboard, Route, Cog, FlaskConical, Gauge, Flame, Stethoscope, ListChecks, BookA, TrendingUp, Settings, Menu, X } from 'lucide-react'
 import { resumo } from '../utils/progresso.js'
 export const itens = [
  ['/', 'Dashboard', LayoutDashboard, true], ['/trilhas', 'Trilhas de aprendizagem', Route, true],
  ['/anatomia', 'Anatomia do motor', Cog, true], ['/laboratorio', 'Laboratório virtual', FlaskConical, true],
- ['/simuladores', 'Simuladores', Gauge, true], ['/diagnostico', 'Diagnóstico automotivo', Stethoscope, true],
+ ['/simuladores', 'Simuladores', Gauge, true], ['/jdm', 'Garagem JDM', Flame, true],
+ ['/diagnostico', 'Diagnóstico automotivo', Stethoscope, true],
  ['/questionarios', 'Questionários', ListChecks, true], ['/glossario', 'Glossário', BookA, true],
  ['/progresso', 'Meu progresso', TrendingUp, true], ['/config', 'Configurações', Settings, true],
 ]

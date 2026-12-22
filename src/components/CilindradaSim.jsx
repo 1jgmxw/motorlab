@@ -7,6 +7,8 @@ const PRESETS = [
   ['1.0 (3 cil.)', 71, 84, 3, 40],
   ['1.6 (4 cil.)', 79, 81, 4, 40],
   ['2.0 Quadrado (4 cil.)', 86, 86, 4, 48],
+  ['JDM · Lancer Evo / Eclipse (4G63T)', 85, 88, 4, 56],
+  ['JDM · Skyline R33/R34 (RB26)', 86, 74, 6, 49],
   ['V8 Superquadrado', 93, 73, 8, 52],
 ]
 
