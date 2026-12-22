@@ -1,0 +1,23 @@
+export const cenarios = [
+ { id:'super', titulo:'Motor superaquecendo', desc:'O ponteiro de temperatura sobe até a zona vermelha depois de alguns minutos de trânsito.', sintomas:['Ponteiro no vermelho','Ventoinha do radiador não parece ligar','Nível do reservatório baixo'],
+   pergunta:'Qual é a atitude mais segura em primeiro lugar?', opcoes:['Abrir a tampa do reservatório na hora para completar a água','Parar em local seguro, desligar o motor e esperar esfriar antes de inspecionar','Seguir até a oficina com o aquecedor ligado'], correta:1,
+   explicacao:'O sistema quente fica pressurizado: abrir a tampa pode causar queimaduras graves. Só depois da inspeção, com o motor frio, é que se investiga.',
+   causas:['Vazamento ou nível baixo de líquido','Ventoinha ou válvula termostática com defeito','Bomba d\'água fraca','Radiador entupido'] },
+ { id:'potencia', titulo:'Perda de potência', desc:'O carro está "sem força" em retomadas e subidas; a luz de injeção acendeu.', sintomas:['Retomadas lentas','Consumo um pouco maior','Luz de injeção acesa'],
+   pergunta:'Qual é a investigação mais lógica para começar?', opcoes:['Trocar a ECU por uma nova','Ler os códigos OBD-II e verificar itens simples, como filtros e velas','Trocar o motor de partida'], correta:1,
+   explicacao:'Comece pelo mais simples e barato, guiado por dados. O código OBD-II indica onde investigar, mas não aponta sozinho a peça com defeito.',
+   causas:['Filtro de ar ou de combustível obstruído','Velas ou bobinas desgastadas','Sensor com defeito (fluxo de ar, sonda lambda)','Escapamento ou catalisador obstruído'] },
+ { id:'marcha', titulo:'Falha em marcha lenta', desc:'O motor trepida parado e a luz de injeção pisca de vez em quando.', sintomas:['Trepidação em marcha lenta','Luz de injeção piscando','Melhora ao acelerar'],
+   pergunta:'O scanner indica falha de combustão em um cilindro específico. O que fazer?', opcoes:['Trocar velas, bobinas e injetores de todos os cilindros de uma vez','Inspecionar o cilindro indicado (vela, bobina, injetor, compressão) e comparar trocando peças entre cilindros','Apagar o código e ignorar'], correta:1,
+   explicacao:'Códigos como P0301 a P0304 indicam o cilindro com falha (P0300 é aleatório). Testar por comparação isola a causa sem gastar com peças desnecessárias. Luz piscando indica falha grave: evite rodar, pois pode danificar o catalisador.',
+   causas:['Vela ou bobina com defeito','Injetor entupido','Entrada falsa de ar','Baixa compressão no cilindro'] },
+ { id:'fumaca', titulo:'Fumaça no escapamento', desc:'Ao acelerar, sai fumaça azulada pelo escapamento e o nível de óleo cai entre as trocas.', sintomas:['Fumaça azulada ao acelerar','Nível de óleo baixando','Cheiro de óleo queimado'],
+   pergunta:'Qual é a interpretação mais coerente?', opcoes:['Combustível em excesso na mistura','Óleo sendo queimado na câmara de combustão','Apenas condensação normal em dia frio'], correta:1,
+   explicacao:'A cor da fumaça é uma pista, não um diagnóstico final: azulada costuma indicar óleo queimando. Confirme com inspeção e testes de compressão e vazamento, e evite rodar com óleo muito baixo, pois a falta de lubrificação causa danos graves. Fumaça preta sugere excesso de combustível e a esbranquiçada persistente pode indicar líquido de arrefecimento queimando.',
+   causas:['Anéis de pistão ou cilindros desgastados','Vedações das válvulas ressecadas','Ventilação do cárter com defeito','Vedação do turbo vazando óleo'] },
+ { id:'liquido', titulo:'Perda de líquido de arrefecimento', desc:'O reservatório precisa de reposição com frequência, mas não há poça sob o carro.', sintomas:['Nível do reservatório cai','Sem poça visível no chão','Fumaça esbranquiçada com o motor quente'],
+   pergunta:'O que sugere perda de líquido sem vazamento externo?', opcoes:['Vazamento interno, como junta do cabeçote danificada','Desgaste do filtro de ar','Pastilhas de freio gastas'], correta:0,
+   explicacao:'Se o líquido some sem aparecer no chão, ele pode estar entrando na câmara e saindo pelo escapamento, o que aponta para a junta do cabeçote. Mas há causas mais simples, como tampa do radiador que não veda, mangueiras fracas ou evaporação lenta: comece por elas, sempre com o motor frio.',
+   causas:['Tampa do radiador sem vedação','Mangueiras ou conexões com vazamento intermitente','Junta do cabeçote danificada','Vedação do turbo ou da junta do coletor com defeito'] },
+]
+export const emBreve = ['Consumo de combustível aumentou','Motor demora para pegar']
