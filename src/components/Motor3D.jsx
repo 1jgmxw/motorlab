@@ -5,12 +5,29 @@ import { Eye, EyeOff, Compass, Play, Pause, RotateCcw, ChevronLeft, ChevronRight
 import { componentes } from '../data/componentes.js'
 import Slider from './Slider.jsx'
 
-// 4 cilindros em linha (DOHC), ordem de ignição 1-3-4-2.
+// 4 cilindros (1-3-4-2) ou 6 cilindros em linha (RB26/2JZ: 1-5-3-6-2-4).
 const R = 0.35
 const L = 1.3
-const X = [-1.8, -0.6, 0.6, 1.8]
-const D = [0, 540, 180, 360]
-const DELTA = [0, Math.PI, Math.PI, 0]
+const CONFIGS = {
+  '4cil': {
+    X: [-1.8, -0.6, 0.6, 1.8],
+    D: [0, 540, 180, 360],
+    DELTA: [0, Math.PI, Math.PI, 0],
+    w: 5.2,
+    half: 2.82,
+    ordem: '1-3-4-2',
+    label: '4 cil. DOHC (Evo / Eclipse)',
+  },
+  '6cil': {
+    X: [-2.5, -1.5, -0.5, 0.5, 1.5, 2.5],
+    D: [0, 480, 240, 600, 120, 360],
+    DELTA: [0, (4 * Math.PI) / 3, (2 * Math.PI) / 3, (2 * Math.PI) / 3, (4 * Math.PI) / 3, 0],
+    w: 6.6,
+    half: 3.52,
+    ordem: '1-5-3-6-2-4',
+    label: '6 cil. em linha (Skyline R34 / Supra)',
+  },
+}
 const FASES = [
   ['Admissão', '#4aa3df'],
   ['Compressão', '#d99a2b'],
@@ -91,6 +108,7 @@ export default function Motor3D({ sel, hov, relIds = [], onSel, onHov }) {
 
   const [vel, setVel] = useState(0.25)
   const [phi, setPhi] = useState(90)
+  const [arq, setArq] = useState('4cil')
   const [xray, setXray] = useState(true)
   const [efeitos, setEfeitos] = useState(true)
   const [coverOpen, setCoverOpen] = useState(false)
@@ -116,6 +134,8 @@ export default function Motor3D({ sel, hov, relIds = [], onSel, onHov }) {
   useEffect(() => {
     const el = caixa.current
     if (!el) return
+    const cfg = CONFIGS[arq]
+    const { X, D, DELTA, w, half } = cfg
     let renderer
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
@@ -199,25 +219,25 @@ export default function Motor3D({ sel, hov, relIds = [], onSel, onHov }) {
       return m
     }
 
-    addStructBox(layerBlock, 'bloco', 5.2, 1.48, 1.38, 1.28, 0x525b68)
-    addStructBox(layerHead, 'cabecote', 5.2, 1.18, 1.38, 2.61, 0x5a6372)
-    addStructBox(layerCarter, 'carter', 5.2, 1.18, 1.38, -0.32, 0x3b424d)
+    addStructBox(layerBlock, 'bloco', w, 1.48, 1.38, 1.28, 0x525b68)
+    addStructBox(layerHead, 'cabecote', w, 1.18, 1.38, 2.61, 0x5a6372)
+    addStructBox(layerCarter, 'carter', w, 1.18, 1.38, -0.32, 0x3b424d)
 
     // Tampa de válvulas interativa (tampa superior do motor)
     const coverShell = add('tampa', new THREE.Mesh(
-      new THREE.BoxGeometry(5.15, 0.34, 1.34),
+      new THREE.BoxGeometry(w - 0.05, 0.34, 1.34),
       mat(0x282f3a, { metalness: 0.48, roughness: 0.42, transparent: false, opacity: 1 })
     ))
     coverGroup.add(coverShell)
     const coverRidge = add('tampa', new THREE.Mesh(
-      new THREE.BoxGeometry(4.9, 0.12, 0.96),
+      new THREE.BoxGeometry(w - 0.3, 0.12, 0.96),
       mat(0x363f4d, { metalness: 0.55, roughness: 0.35 })
     ))
     coverRidge.position.y = 0.21
     coverGroup.add(coverRidge)
     // Friso vermelho esportivo na tampa
     const coverStripe = add('tampa', new THREE.Mesh(
-      new THREE.BoxGeometry(4.7, 0.04, 0.12),
+      new THREE.BoxGeometry(w - 0.5, 0.04, 0.12),
       mat(0xe53935, { roughness: 0.35, metalness: 0.3 })
     ))
     coverStripe.position.set(0, 0.28, 0.28)
@@ -227,7 +247,7 @@ export default function Motor3D({ sel, hov, relIds = [], onSel, onHov }) {
       new THREE.CylinderGeometry(0.18, 0.18, 0.12, 20),
       mat(0xd99a2b, { roughness: 0.35, metalness: 0.45 })
     ))
-    oilCap.position.set(2.05, 0.3, -0.22)
+    oilCap.position.set(w / 2 - 0.55, 0.3, -0.22)
     coverGroup.add(oilCap)
     // 4 bobinas individuais sobre a tampa
     X.forEach(x => {
@@ -242,7 +262,7 @@ export default function Motor3D({ sel, hov, relIds = [], onSel, onHov }) {
 
     // Óleo no cárter
     const oilPool = add('carter', new THREE.Mesh(
-      new THREE.BoxGeometry(4.95, 0.34, 1.2),
+      new THREE.BoxGeometry(w - 0.25, 0.34, 1.2),
       new THREE.MeshStandardMaterial({ color: 0xd99a2b, roughness: 0.2, metalness: 0.1, transparent: true, opacity: 0.52 })
     ))
     oilPool.position.y = -0.68
@@ -280,50 +300,50 @@ export default function Motor3D({ sel, hov, relIds = [], onSel, onHov }) {
     // Virabrequim + Volante + Polia
     const crank = new THREE.Group()
     layerCrank.add(crank)
-    const shaft = cil(0.135, 5.85, 0xaab2be, 'virabrequim', 20)
+    const shaft = cil(0.135, w + 0.65, 0xaab2be, 'virabrequim', 20)
     shaft.rotation.z = Math.PI / 2
     crank.add(shaft)
 
     const flywheel = cil(0.68, 0.12, 0x5f6773, 'virabrequim', 36, { metalness: 0.75, roughness: 0.28 })
     flywheel.rotation.z = Math.PI / 2
-    flywheel.position.x = 2.86
+    flywheel.position.x = half + 0.04
     crank.add(flywheel)
     const flyRing = cil(0.71, 0.06, 0x8e96a3, 'virabrequim', 24)
     flyRing.rotation.z = Math.PI / 2
-    flyRing.position.x = 2.86
+    flyRing.position.x = half + 0.04
     crank.add(flyRing)
 
     const crankGear = cil(0.24, 0.14, 0xd99a2b, 'virabrequim', 20, { metalness: 0.7, roughness: 0.3 })
     crankGear.rotation.z = Math.PI / 2
-    crankGear.position.x = -2.82
+    crankGear.position.x = -half
     crank.add(crankGear)
 
     const camShafts = [-1, 1].map(sz => {
-      const cam = cil(0.062, 5.6, 0xd5d9e0, 'comando', 16)
+      const cam = cil(0.062, w + 0.4, 0xd5d9e0, 'comando', 16)
       cam.rotation.z = Math.PI / 2
       cam.position.set(-0.08, 3.16, 0.24 * sz)
       layerCams.add(cam)
 
       const gear = cil(0.32, 0.11, 0xd99a2b, 'comando', 24)
       gear.rotation.z = Math.PI / 2
-      gear.position.set(-2.82, 3.16, 0.24 * sz)
+      gear.position.set(-half, 3.16, 0.24 * sz)
       layerCams.add(gear)
 
       const gearHub = cil(0.11, 0.14, 0x2a303a, 'comando', 16)
       gearHub.rotation.z = Math.PI / 2
-      gearHub.position.set(-2.82, 3.16, 0.24 * sz)
+      gearHub.position.set(-half, 3.16, 0.24 * sz)
       layerCams.add(gearHub)
       return { cam, gear }
     })
 
     const beltPts = [
-      new THREE.Vector3(-2.82, -0.22, 0),
-      new THREE.Vector3(-2.82, 1.5, 0.34),
-      new THREE.Vector3(-2.82, 3.16, 0.56),
-      new THREE.Vector3(-2.82, 3.48, 0.24),
-      new THREE.Vector3(-2.82, 3.48, -0.24),
-      new THREE.Vector3(-2.82, 3.16, -0.56),
-      new THREE.Vector3(-2.82, 1.5, -0.34),
+      new THREE.Vector3(-half, -0.22, 0),
+      new THREE.Vector3(-half, 1.5, 0.34),
+      new THREE.Vector3(-half, 3.16, 0.56),
+      new THREE.Vector3(-half, 3.48, 0.24),
+      new THREE.Vector3(-half, 3.48, -0.24),
+      new THREE.Vector3(-half, 3.16, -0.56),
+      new THREE.Vector3(-half, 1.5, -0.34),
     ]
     const beltCurve = new THREE.CatmullRomCurve3(beltPts, true)
     const beltMesh = add('comando', new THREE.Mesh(
@@ -695,7 +715,7 @@ export default function Motor3D({ sel, hov, relIds = [], onSel, onHov }) {
       dom.remove()
       api.current = null
     }
-  }, [])
+  }, [arq])
 
   useEffect(() => { S.current.vel = vel }, [vel])
   useEffect(() => { S.current.coverOpen = coverOpen }, [coverOpen])
@@ -751,8 +771,22 @@ export default function Motor3D({ sel, hov, relIds = [], onSel, onHov }) {
     )
   }
 
+  const cfgAtual = CONFIGS[arq]
+
   return (
     <div>
+      {/* Seletor 4 cil vs 6 cil em linha */}
+      <div className="ctl3d" style={{ marginTop: 0, marginBottom: 8 }}>
+        <div className="seg" role="group" aria-label="Arquitetura do motor">
+          {Object.entries(CONFIGS).map(([k, v]) => (
+            <button key={k} className={arq === k ? 'on' : ''} onClick={() => setArq(k)}>
+              {v.label}
+            </button>
+          ))}
+        </div>
+        <span className="pill num">Ordem de ignição: {cfgAtual.ordem}</span>
+      </div>
+
       {/* Barra principal limpa e intuitiva */}
       <div className="ctl3d" style={{ marginTop: 0, marginBottom: 10 }}>
         <button
@@ -894,9 +928,9 @@ export default function Motor3D({ sel, hov, relIds = [], onSel, onHov }) {
             />
           </div>
 
-          <div className="cyl-hud" style={{ marginBottom: 0 }}>
-            {X.map((_, idx) => {
-              const pi = (((phi - D[idx]) % 720) + 720) % 720
+          <div className="cyl-hud" style={{ marginBottom: 0, gridTemplateColumns: `repeat(${cfgAtual.X.length === 6 ? 3 : 4}, 1fr)` }}>
+            {cfgAtual.X.map((_, idx) => {
+              const pi = (((phi - cfgAtual.D[idx]) % 720) + 720) % 720
               const f = FASES[Math.floor(pi / 180) % 4]
               return (
                 <div key={idx} className="cyl-card" style={{ borderTopColor: f[1] }}>

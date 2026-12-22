@@ -4,7 +4,6 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { Compass, ChevronLeft, ChevronRight, Layers, Car, Wind, Eye, RotateCcw } from 'lucide-react'
 import { cofre } from '../data/cofre.js'
 
-// Câmeras do cofre completo (frente do carro voltada para +Z)
 const PRESETS = {
   geral: [[0, 4.7, 6.1], [0, 0.75, 0]],
   topo: [[0.01, 7.6, 0.85], [0, 0.65, 0]],
@@ -13,15 +12,22 @@ const PRESETS = {
   eletrica: [[-4.3, 2.8, 3.4], [-0.8, 0.85, 0.2]],
 }
 
+const ESTILOS = [
+  ['padrao', 'Padrão (4 cil.)', 0xc62828, 'Motor 4 cilindros longitudinal com capa acústica removível.'],
+  ['evo', 'Evo / Eclipse (4G63T)', 0xd5dbe3, '4 cilindros transversal, tampa vermelha DOHC, turbo frontal e intercooler grande.'],
+  ['r34', 'Skyline R34 (RB26)', 0x1956b8, '6 cilindros em linha longitudinal, coletor com 6 dutos e biturbo paralelo.'],
+  ['rx7', 'Mazda RX-7 (13B)', 0xd99a2b, 'Bi-rotor Wankel recuado para 50:50, sem pistões e com biturbo sequencial.'],
+]
+
 const TOUR_COFRE = [
-  { id: 'capa', cam: 'geral', capo: true, capa: false, nome: 'Capa do motor (tampa acústica)', texto: 'É a tampa plástica preta com o emblema que você vê ao abrir o capô. Ela reduz ruído e protege chicotes e bobinas.' },
-  { id: 'motor', cam: 'topo', capo: true, capa: true, nome: 'Motor descoberto (topo do cabeçote)', texto: 'Ao tirar a capa, ficam visíveis a tampa de válvulas, as 4 bobinas de ignição, o trilho de combustível e os injetores.' },
-  { id: 'admissao', cam: 'admissao', capo: true, capa: true, nome: 'Tomada de ar, filtro e coletor', texto: 'O ar frio entra pela grade dianteira, passa pelo filtro na caixa preta, é medido pelo sensor e segue para o turbo.' },
-  { id: 'turbo', cam: 'frente', capo: true, capa: true, nome: 'Turbocompressor e intercooler', texto: 'Os gases do escape giram a turbina; o compressor comprime o ar e o intercooler (na frente) o resfria antes dos cilindros.' },
+  { id: 'capa', cam: 'geral', capo: true, capa: false, nome: 'Capa / Proteção superior', texto: 'Protege chicotes e bobinas. Em carros preparados JDM (Evo, R34, RX-7), a tampa de válvulas ou o conjunto rotativo fica exposto.' },
+  { id: 'motor', cam: 'topo', capo: true, capa: true, nome: 'Bloco e conjunto principal', texto: 'No Evo/Eclipse o 4 cilindros é transversal; no R34 são 6 cilindros em linha; no RX-7 são 2 rotores triangulares recuados.' },
+  { id: 'admissao', cam: 'admissao', capo: true, capa: true, nome: 'Tomada de ar, filtro e coletor', texto: 'O ar entra pela grade, passa pelo filtro, é comprimido pelo(s) turbo(s) e distribuído aos cilindros ou câmaras.' },
+  { id: 'turbo', cam: 'frente', capo: true, capa: true, nome: 'Turbocompressor e intercooler', texto: 'O R34 e o RX-7 usam 2 turbos (biturbo); o Evo usa turbo Twin-Scroll ligado ao grande intercooler dianteiro.' },
   { id: 'arrefecimento', cam: 'frente', capo: true, capa: false, nome: 'Radiador, ventoinha e mangueiras', texto: 'O líquido circula pelo bloco até o radiador na frente do carro, onde o vento e a ventoinha retiram o calor.' },
-  { id: 'distribuicao', cam: 'frente', capo: true, capa: true, nome: 'Correia e polias frontais', texto: 'A correia gira sincronizada com o virabrequim e aciona a bomba d\'água e o alternador.' },
+  { id: 'distribuicao', cam: 'frente', capo: true, capa: true, nome: 'Correias e polias', texto: 'Sincronizam comando e virabrequim (ou eixos acessórios no rotativo) e acionam bomba d\'água e alternador.' },
   { id: 'eletrica', cam: 'eletrica', capo: true, capa: true, nome: 'Alternador, bateria e bobinas', texto: 'O alternador recarrega a bateria e alimenta a ECU, injetores e bobinas de ignição.' },
-  { id: 'reservatorios', cam: 'eletrica', capo: true, capa: false, nome: 'Reservatórios e vareta de óleo', texto: 'Na lateral esquerda ficam o tanque de expansão do radiador e o fluido; no motor ficam a vareta amarela e a tampa de óleo.' },
+  { id: 'reservatorios', cam: 'eletrica', capo: true, capa: false, nome: 'Reservatórios e vareta de óleo', texto: 'Na lateral ficam o tanque de expansão do radiador e o fluido; no motor ficam a vareta e a tampa de óleo.' },
 ]
 
 const EXTRAS = {
@@ -48,7 +54,7 @@ export default function Cofre3D({ sel, hov, onSel, onHov }) {
   const [capoXray, setCapoXray] = useState(false)
   const [capaRemovida, setCapaRemovida] = useState(false)
   const [estiloJdm, setEstiloJdm] = useState('padrao')
-  const [rpmModo, setRpmModo] = useState(1) // 0 = desligado, 1 = marcha lenta, 3.2 = acelerando
+  const [rpmModo, setRpmModo] = useState(1)
   const [fluxos, setFluxos] = useState(true)
   const [xrayMotor, setXrayMotor] = useState(false)
   const [presetAtivo, setPresetAtivo] = useState('geral')
@@ -95,7 +101,6 @@ export default function Cofre3D({ sel, hov, onSel, onHov }) {
     controls.maxDistance = 15
     controls.maxPolarAngle = Math.PI / 2 - 0.03
 
-    // Iluminação de oficina / estúdio
     scene.add(new THREE.HemisphereLight(0xe6efff, 0x181c24, 0.95))
     const key = new THREE.DirectionalLight(0xffffff, 1.4)
     key.position.set(4, 10, 6)
@@ -132,21 +137,17 @@ export default function Cofre3D({ sel, hov, onSel, onHov }) {
       return { mesh, curve }
     }
 
-    // ==================== 1. ESTRUTURA DO COFRE E CARROCERIA (como na foto) ====================
+    const bodyColor = ESTILOS.find(e => e[0] === estiloJdm)?.[2] || 0xc62828
+
+    // ==================== 1. ESTRUTURA DO COFRE E CARROCERIA ====================
     const chassis = new THREE.Group()
     scene.add(chassis)
 
-    // Assoalho/cofre escuro
-    const bayFloor = new THREE.Mesh(
-      new THREE.BoxGeometry(5.6, 0.14, 4.4),
-      mat(0x14181f, { roughness: 0.85, metalness: 0.2 })
-    )
+    const bayFloor = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.14, 4.4), mat(0x14181f, { roughness: 0.85, metalness: 0.2 }))
     bayFloor.position.set(0, -0.25, 0)
     chassis.add(bayFloor)
 
-    // Para-lamas laterais + torres de amortecedor vermelhas (visual esportivo da foto)
-    const bodyMats = []
-    const paintMat = () => { const m = mat(0xc62828, { metalness: 0.52, roughness: 0.26 }); bodyMats.push(m); return m }
+    const paintMat = () => mat(bodyColor, { metalness: 0.52, roughness: 0.26 })
     ;[-2.7, 2.7].forEach(x => {
       const fender = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.3, 4.2), paintMat())
       fender.position.set(x, 0.45, 0)
@@ -161,7 +162,6 @@ export default function Cofre3D({ sel, hov, onSel, onHov }) {
       chassis.add(topMount)
     })
 
-    // Parede corta-fogo atrás (-Z) + barras estruturais (strut brace)
     const firewall = new THREE.Mesh(new THREE.BoxGeometry(5.6, 1.35, 0.24), mat(0x181c24, { roughness: 0.7 }))
     firewall.position.set(0, 0.45, -2.05)
     chassis.add(firewall)
@@ -170,14 +170,16 @@ export default function Cofre3D({ sel, hov, onSel, onHov }) {
     cowl.position.set(0, 1.15, -1.85)
     chassis.add(cowl)
 
-    // Barra anti-torção em V ligada às torres
-    ;[[-2.24, 0.94, -0.6, 0, 1.16, -1.7], [2.24, 0.94, -0.6, 0, 1.16, -1.7]].forEach(([x1, y1, z1, x2, y2, z2]) => {
+    // Barra anti-torção (em V no padrão/R34/RX7, reta transversal no Evo)
+    const braces = estiloJdm === 'evo'
+      ? [[-2.24, 0.98, -0.6, 2.24, 0.98, -0.6]]
+      : [[-2.24, 0.94, -0.6, 0, 1.16, -1.7], [2.24, 0.94, -0.6, 0, 1.16, -1.7]]
+    braces.forEach(([x1, y1, z1, x2, y2, z2]) => {
       const curve = new THREE.LineCurve3(new THREE.Vector3(x1, y1, z1), new THREE.Vector3(x2, y2, z2))
-      const brace = new THREE.Mesh(new THREE.TubeGeometry(curve, 8, 0.055, 8, false), mat(0x2b313c, { metalness: 0.7 }))
+      const brace = new THREE.Mesh(new THREE.TubeGeometry(curve, 8, 0.055, 8, false), mat(estiloJdm === 'evo' ? 0xe53935 : 0x2b313c, { metalness: 0.7 }))
       chassis.add(brace)
     })
 
-    // Travessa frontal + para-choque + faróis estilizados
     const frontBeam = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.22, 0.36), mat(0x222731, { metalness: 0.6 }))
     frontBeam.position.set(0, 1.02, 2.02)
     chassis.add(frontBeam)
@@ -193,239 +195,31 @@ export default function Cofre3D({ sel, hov, onSel, onHov }) {
       chassis.add(hl)
     })
 
-    // ==================== 2. CAPÔ ARTICULADO COM AMORTECEDORES ====================
+    // ==================== 2. CAPÔ ARTICULADO ====================
     const hoodPivot = new THREE.Group()
     hoodPivot.position.set(0, 1.24, -1.92)
     scene.add(hoodPivot)
 
-    const hoodPanel = add('capo', new THREE.Mesh(
-      new THREE.BoxGeometry(5.5, 0.08, 4.15),
-      mat(0xc62828, { metalness: 0.55, roughness: 0.22 })
-    ))
-    bodyMats.push(hoodPanel.material)
+    const hoodPanel = add('capo', new THREE.Mesh(new THREE.BoxGeometry(5.5, 0.08, 4.15), paintMat()))
     hoodPanel.position.set(0, 0.04, 2.08)
     hoodPivot.add(hoodPanel)
-
-    const hoodLiner = add('capo', new THREE.Mesh(
-      new THREE.BoxGeometry(4.9, 0.04, 3.6),
-      mat(0x181b21, { roughness: 0.9, metalness: 0.1 })
-    ))
+    const hoodLiner = add('capo', new THREE.Mesh(new THREE.BoxGeometry(4.9, 0.04, 3.6), mat(0x181b21, { roughness: 0.9, metalness: 0.1 })))
     hoodLiner.position.set(0, -0.01, 2.05)
     hoodPivot.add(hoodLiner)
 
-    // ==================== 3. MOTOR CENTRAL (4 CILINDROS + TAMPA + BOBINAS + PISTÕES X-RAY) ====================
-    const blockOuter = box('motor', 1.28, 0.88, 1.95, 0x626b78, { metalness: 0.65, roughness: 0.35 })
-    blockOuter.position.set(0, 0.42, -0.1)
-    scene.add(blockOuter)
-
-    const sump = box('motor', 1.18, 0.32, 1.85, 0x262b34, { roughness: 0.55 })
-    sump.position.set(0, -0.12, -0.1)
-    scene.add(sump)
-
-    const headMesh = box('motor', 1.22, 0.42, 1.88, 0x9aa3b0, { metalness: 0.7, roughness: 0.28 })
-    headMesh.position.set(0, 1.07, -0.1)
-    scene.add(headMesh)
-
-    const valveCover = box('motor', 1.06, 0.22, 1.76, 0x2a303b, { metalness: 0.45, roughness: 0.4 })
-    valveCover.position.set(0, 1.38, -0.1)
-    scene.add(valveCover)
-
-    // 4 Bobinas individuais + Trilho de combustível + Injetores (visíveis ao tirar a capa!)
-    const Z_CYLS = [-0.72, -0.3, 0.12, 0.54]
-    const fuelRail = cil('eletrica', 0.045, 1.62, 0xcfd5de, 14, { metalness: 0.8, roughness: 0.2 })
-    fuelRail.rotation.x = Math.PI / 2
-    fuelRail.position.set(0.38, 1.48, -0.1)
-    scene.add(fuelRail)
-
-    Z_CYLS.forEach(z => {
-      const coil = box('eletrica', 0.22, 0.14, 0.2, 0xe53935, { roughness: 0.38 })
-      coil.position.set(0, 1.54, z)
-      scene.add(coil)
-
-      const inj = cil('motor', 0.032, 0.2, 0x252a33, 12)
-      inj.position.set(0.32, 1.38, z)
-      inj.rotation.z = 0.45
-      scene.add(inj)
-    })
-
-    // Pistões internos visíveis no modo Raio-X do motor
-    const internalPistons = Z_CYLS.map(z => {
-      const p = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.19, 0.19, 0.24, 20),
-        mat(0xe7eaee, { metalness: 0.85, roughness: 0.2 })
-      )
-      p.position.set(0, 0.55, z)
-      p.visible = false
-      p.raycast = () => {}
-      scene.add(p)
-      return p
-    })
-
-    // ==================== 4. CAPA ACÚSTICA DO MOTOR ("TAMPA DO MOTOR") ====================
-    const coverGroup = new THREE.Group()
-    coverGroup.position.set(0, 1.64, -0.08)
-    scene.add(coverGroup)
-
-    const acCover = add('capa', new THREE.Mesh(
-      new THREE.BoxGeometry(1.38, 0.16, 1.98),
-      mat(0x1f242c, { roughness: 0.52, metalness: 0.28 })
-    ))
-    coverGroup.add(acCover)
-    const acHump = add('capa', new THREE.Mesh(
-      new THREE.BoxGeometry(0.86, 0.1, 1.72),
-      mat(0x2d333f, { roughness: 0.42, metalness: 0.35 })
-    ))
-    acHump.position.set(-0.08, 0.11, 0)
-    coverGroup.add(acHump)
-    const acStripe = add('capa', new THREE.Mesh(
-      new THREE.BoxGeometry(0.12, 0.03, 1.56),
-      mat(0xe53935, { roughness: 0.3 })
-    ))
-    acStripe.position.set(0.22, 0.17, 0)
-    coverGroup.add(acStripe)
-    const acBadge = add('capa', new THREE.Mesh(
-      new THREE.CylinderGeometry(0.14, 0.14, 0.035, 24),
-      mat(0x4aa3df, { metalness: 0.5, roughness: 0.25 })
-    ))
-    acBadge.position.set(-0.08, 0.17, 0.45)
-    coverGroup.add(acBadge)
-
-    // ==================== 5. ADMISSÃO (lado direito +X, como na foto) ====================
-    // Snorkel frontal + Caixa do filtro + Duto + Coletor
-    const snorkel = box('admissao', 0.85, 0.18, 0.38, 0x222730, { roughness: 0.65 })
-    snorkel.position.set(0.95, 0.82, 1.72)
-    scene.add(snorkel)
-
-    const airbox = box('admissao', 0.92, 0.68, 1.15, 0x1e222b, { roughness: 0.68 })
-    airbox.position.set(1.75, 0.58, 0.85)
-    scene.add(airbox)
-    // Aletas na tampa do filtro de ar
-    ;[-0.35, -0.15, 0.05, 0.25].forEach(dz => {
-      const rib = box('admissao', 0.84, 0.04, 0.06, 0x333a47)
-      rib.position.set(1.75, 0.93, 0.85 + dz)
-      scene.add(rib)
-    })
-
-    // Duto da caixa de filtro -> entrada do compressor do turbo
-    tuboCurva('admissao', [
-      new THREE.Vector3(1.45, 0.72, 0.3),
-      new THREE.Vector3(1.15, 0.85, -0.15),
-      new THREE.Vector3(0.95, 0.72, -0.45),
-    ], 0.11, 0x2b313c, { roughness: 0.55 })
-
-    // Coletor de admissão (plenum + 4 dutos sobre o cabeçote no lado +X)
-    const plenum = cil('admissao', 0.18, 1.55, 0x2a303a, 18, { roughness: 0.45 })
-    plenum.rotation.x = Math.PI / 2
-    plenum.position.set(0.92, 1.16, -0.1)
-    scene.add(plenum)
-    Z_CYLS.forEach(z => {
-      tuboCurva('admissao', [
-        new THREE.Vector3(0.92, 1.16, z),
-        new THREE.Vector3(0.68, 1.24, z),
-        new THREE.Vector3(0.55, 1.12, z),
-      ], 0.068, 0x353c48)
-    })
-
-    // ==================== 6. TURBOCOMPRESSOR + INTERCOOLER ====================
-    // Caracol frio (compressor) + caracol quente (turbina) na lateral +X/-Z
-    const turboComp = cil('turbo', 0.24, 0.2, 0xbec5d0, 24, { metalness: 0.8, roughness: 0.25 })
-    turboComp.rotation.x = Math.PI / 2
-    turboComp.position.set(0.95, 0.62, -0.58)
-    scene.add(turboComp)
-
-    const turboTurb = cil('turbo', 0.24, 0.2, 0x8f4e38, 24, { metalness: 0.65, roughness: 0.45 })
-    turboTurb.rotation.x = Math.PI / 2
-    turboTurb.position.set(0.95, 0.62, -0.86)
-    scene.add(turboTurb)
-
-    // Rotor visível girando na entrada do turbo
-    const turboRotor = new THREE.Group()
-    turboRotor.position.set(0.95, 0.62, -0.47)
-    scene.add(turboRotor)
-    ;[0, 60, 120].forEach(a => {
-      const blade = add('turbo', new THREE.Mesh(
-        new THREE.BoxGeometry(0.32, 0.025, 0.03),
-        mat(0x6cc4ff, { metalness: 0.85, roughness: 0.2 })
-      ))
-      blade.rotation.z = (a * Math.PI) / 180
-      turboRotor.add(blade)
-    })
-
-    // Intercooler dianteiro (embaixo do radiador)
-    const intercooler = box('turbo', 2.4, 0.42, 0.22, 0xa8b2c0, { metalness: 0.8, roughness: 0.28 })
-    intercooler.position.set(0, 0.14, 1.86)
-    scene.add(intercooler)
-
-    // Tubo pressurizado: Turbo -> Intercooler -> Admissão
-    tuboCurva('turbo', [
-      new THREE.Vector3(0.95, 0.42, -0.58),
-      new THREE.Vector3(1.18, 0.18, 0.4),
-      new THREE.Vector3(1.15, 0.14, 1.82),
-    ], 0.075, 0x3b4454, { metalness: 0.6 })
-    tuboCurva('turbo', [
-      new THREE.Vector3(-1.15, 0.14, 1.82),
-      new THREE.Vector3(-1.05, 0.55, 1.35),
-      new THREE.Vector3(0.92, 1.12, 0.72),
-    ], 0.075, 0x2b323e, { metalness: 0.5 })
-
-    // ==================== 7. ESCAPAMENTO + CATALISADOR ====================
-    const exhLogs = Z_CYLS.map(z =>
-      tuboCurva('escape', [
-        new THREE.Vector3(0.55, 0.98, z),
-        new THREE.Vector3(0.86, 0.86, z),
-        new THREE.Vector3(0.95, 0.68, -0.86),
-      ], 0.062, 0x7d4c3c, { metalness: 0.6, roughness: 0.45 }).mesh
-    )
-    const catalyst = cil('escape', 0.19, 0.56, 0x7d8490, 20, { metalness: 0.75, roughness: 0.35 })
-    catalyst.rotation.x = Math.PI / 4
-    catalyst.position.set(0.95, 0.34, -1.25)
-    scene.add(catalyst)
-    tuboCurva('escape', [
-      new THREE.Vector3(0.95, 0.12, -1.5),
-      new THREE.Vector3(0.5, -0.05, -2.05),
-    ], 0.075, 0x626a77)
-
-    // ==================== 8. ARREFECIMENTO (Radiador + Ventoinha + Mangueiras) ====================
-    const radiator = box('arrefecimento', 2.55, 0.78, 0.18, 0x454e5c, { metalness: 0.65, roughness: 0.38 })
-    radiator.position.set(0, 0.78, 1.72)
-    scene.add(radiator)
-
-    const fanShroud = cil('arrefecimento', 0.4, 0.08, 0x1a1e26, 28)
-    fanShroud.rotation.x = Math.PI / 2
-    fanShroud.position.set(0, 0.78, 1.56)
-    scene.add(fanShroud)
-
-    const fanHub = new THREE.Group()
-    fanHub.position.set(0, 0.78, 1.54)
-    scene.add(fanHub)
-    ;[0, 60, 120, 180, 240, 300].forEach(a => {
-      const blade = add('arrefecimento', new THREE.Mesh(
-        new THREE.BoxGeometry(0.11, 0.34, 0.02),
-        mat(0x6c7584)
-      ))
-      blade.position.set(Math.sin((a * Math.PI) / 180) * 0.19, Math.cos((a * Math.PI) / 180) * 0.19, 0)
-      blade.rotation.z = -((a * Math.PI) / 180)
-      blade.rotation.y = 0.35
-      fanHub.add(blade)
-    })
-
-    // Mangueiras superior e inferior ligando radiador ao motor
-    tuboCurva('arrefecimento', [
-      new THREE.Vector3(-0.98, 0.98, 1.65),
-      new THREE.Vector3(-0.85, 0.95, 1.15),
-      new THREE.Vector3(-0.42, 0.98, 0.8),
-    ], 0.075, 0x1e222a, { roughness: 0.7 })
-    tuboCurva('arrefecimento', [
-      new THREE.Vector3(0.95, 0.52, 1.65),
-      new THREE.Vector3(0.75, 0.45, 1.15),
-      new THREE.Vector3(0.45, 0.48, 0.75),
-    ], 0.075, 0x1e222a, { roughness: 0.7 })
-
-    // ==================== 9. CORREIAS, POLIAS E ALTERNADOR (frente do motor +Z) ====================
+    // ==================== 3. ARQUITETURA ESPECÍFICA DO MOTOR E SISTEMAS ====================
+    const internalMovers = [] // pistões ou rotores visíveis no Raio-X
+    const spinningRotors = [] // rotores dos turbos
     const pulleys = []
-    const makePulley = (id, x, y, z, r, cor = 0x9aa3b2) => {
+    let beltCurve = null
+    let beltMarkers = []
+    const flows = []
+    let coverGroup = null
+
+    const makePulley = (id, x, y, z, r, cor = 0x9aa3b2, rotY = 0) => {
       const g = new THREE.Group()
       g.position.set(x, y, z)
+      g.rotation.y = rotY
       const disc = add(id, new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.1, 24), mat(cor, { metalness: 0.75, roughness: 0.25 })))
       disc.rotation.x = Math.PI / 2
       const spoke = add(id, new THREE.Mesh(new THREE.BoxGeometry(r * 1.7, 0.04, 0.12), mat(0xe53935)))
@@ -435,160 +229,381 @@ export default function Cofre3D({ sel, hov, onSel, onHov }) {
       return g
     }
 
-    makePulley('distribuicao', 0, 0.25, 0.96, 0.22, 0xd99a2b) // Polia do virabrequim
-    makePulley('distribuicao', -0.24, 1.12, 0.94, 0.19) // Comando 1
-    makePulley('distribuicao', 0.24, 1.12, 0.94, 0.19) // Comando 2
-    makePulley('arrefecimento', 0, 0.68, 0.96, 0.14, 0x4aa3df) // Bomba d'água
-    makePulley('eletrica', -0.82, 0.62, 0.95, 0.13, 0xf5c366) // Polia do alternador
+    const addTurboUnit = (x, y, z, rotY = 0) => {
+      const g = new THREE.Group()
+      g.position.set(x, y, z)
+      g.rotation.y = rotY
+      scene.add(g)
+      const comp = cil('turbo', 0.23, 0.19, 0xbec5d0, 24, { metalness: 0.8, roughness: 0.25 })
+      comp.rotation.x = Math.PI / 2
+      comp.position.z = 0.12
+      const turb = cil('turbo', 0.23, 0.19, 0x8f4e38, 24, { metalness: 0.65, roughness: 0.45 })
+      turb.rotation.x = Math.PI / 2
+      turb.position.z = -0.14
+      const rotor = new THREE.Group()
+      rotor.position.z = 0.23
+      ;[0, 60, 120].forEach(a => {
+        const blade = add('turbo', new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.024, 0.03), mat(0x6cc4ff, { metalness: 0.85, roughness: 0.2 })))
+        blade.rotation.z = (a * Math.PI) / 180
+        rotor.add(blade)
+      })
+      g.add(comp, turb, rotor)
+      spinningRotors.push(rotor)
+    }
 
-    // Correia conectando todas as polias
-    const beltPts = [
-      new THREE.Vector3(-0.24, 1.3, 0.94),
-      new THREE.Vector3(0.24, 1.3, 0.94),
-      new THREE.Vector3(0.22, 0.25, 0.96),
-      new THREE.Vector3(-0.04, 0.04, 0.96),
-      new THREE.Vector3(-0.88, 0.52, 0.95),
-      new THREE.Vector3(-0.82, 0.75, 0.95),
-    ]
-    const beltCurve = new THREE.CatmullRomCurve3(beltPts, true)
-    const beltMesh = add('distribuicao', new THREE.Mesh(
-      new THREE.TubeGeometry(beltCurve, 72, 0.028, 8, true),
-      mat(0x20242c, { roughness: 0.85 })
-    ))
-    scene.add(beltMesh)
-
-    const beltMarkers = Array.from({ length: 10 }, (_, idx) => {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.07), mat(0xd99a2b))
-      m.raycast = () => {}
-      scene.add(m)
-      return { m, offset: idx / 10 }
-    })
-
-    // ==================== 10. ELÉTRICA (Alternador + Bateria + Cabos) ====================
-    const alternator = cil('eletrica', 0.24, 0.42, 0x8f97a4, 20, { metalness: 0.72, roughness: 0.3 })
-    alternator.rotation.x = Math.PI / 2
-    alternator.position.set(-0.82, 0.62, 0.66)
-    scene.add(alternator)
-
-    const battery = box('eletrica', 0.78, 0.54, 0.62, 0x1b2028, { roughness: 0.6 })
-    battery.position.set(-1.75, 0.26, -1.42)
-    scene.add(battery)
-    const batPos = box('eletrica', 0.14, 0.08, 0.14, 0xe53935)
-    batPos.position.set(-1.5, 0.56, -1.25)
-    scene.add(batPos)
-    const batNeg = box('eletrica', 0.14, 0.08, 0.14, 0x9aa3b2)
-    batNeg.position.set(-1.98, 0.56, -1.25)
-    scene.add(batNeg)
-
-    tuboCurva('eletrica', [
-      new THREE.Vector3(-1.5, 0.56, -1.25),
-      new THREE.Vector3(-1.35, 0.65, -0.35),
-      new THREE.Vector3(-0.82, 0.72, 0.55),
-    ], 0.025, 0xe53935)
-
-    // ==================== 11. RESERVATÓRIOS E VARETA DE ÓLEO (lado esquerdo -X, como na foto) ====================
-    const expTank = add('reservatorios', new THREE.Mesh(
-      new THREE.SphereGeometry(0.36, 20, 16),
-      mat(0x28323e, { transparent: true, opacity: 0.62, roughness: 0.25 })
-    ))
-    expTank.scale.set(1.1, 0.85, 1.35)
-    expTank.position.set(-1.68, 0.68, 0.45)
-    scene.add(expTank)
-
-    const expFluid = new THREE.Mesh(
-      new THREE.SphereGeometry(0.29, 16, 12),
-      mat(0x3f7fb0, { transparent: true, opacity: 0.75 })
-    )
-    expFluid.scale.set(1.05, 0.6, 1.25)
-    expFluid.position.set(-1.68, 0.58, 0.45)
-    expFluid.raycast = () => {}
-    scene.add(expFluid)
-
-    const expCap = cil('reservatorios', 0.11, 0.08, 0x1b2028, 16)
-    expCap.position.set(-1.68, 0.99, 0.45)
-    scene.add(expCap)
-
-    // Segundo reservatório (fluido direção/freio com tampa verde)
-    const fluidTank = cil('reservatorios', 0.2, 0.42, 0x20252e, 18)
-    fluidTank.position.set(-1.82, 0.5, 1.28)
-    scene.add(fluidTank)
-    const fluidCap = cil('reservatorios', 0.1, 0.07, 0x4caf50, 16)
-    fluidCap.position.set(-1.82, 0.74, 1.28)
-    scene.add(fluidCap)
-
-    // Vareta amarela de óleo + Tampa de óleo no motor
-    const oilFillerCap = cil('reservatorios', 0.12, 0.08, 0xd99a2b, 18)
-    oilFillerCap.position.set(-0.32, 1.52, 0.58)
-    scene.add(oilFillerCap)
-
-    const dipRing = add('reservatorios', new THREE.Mesh(
-      new THREE.TorusGeometry(0.07, 0.022, 10, 20),
-      mat(0xf5c366, { roughness: 0.35 })
-    ))
-    dipRing.position.set(-0.62, 1.18, 0.32)
-    scene.add(dipRing)
-
-    // ==================== 12. FLUXOS 3D ANIMADOS (AR, ÁGUA, ESCAPE, ELÉTRICA) ====================
     const flowGroup = new THREE.Group()
     scene.add(flowGroup)
-
     const criarFluxo3D = (pts, cor, count, speed) => {
       const curve = new THREE.CatmullRomCurve3(pts)
-      const tube = new THREE.Mesh(
-        new THREE.TubeGeometry(curve, 48, 0.022, 6, false),
-        new THREE.MeshBasicMaterial({ color: cor, transparent: true, opacity: 0.32 })
-      )
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 48, 0.022, 6, false), new THREE.MeshBasicMaterial({ color: cor, transparent: true, opacity: 0.32 }))
       tube.raycast = () => {}
       flowGroup.add(tube)
       const dots = Array.from({ length: count }, (_, i) => {
-        const dot = new THREE.Mesh(
-          new THREE.SphereGeometry(0.052, 10, 10),
-          new THREE.MeshBasicMaterial({ color: cor })
-        )
+        const dot = new THREE.Mesh(new THREE.SphereGeometry(0.052, 10, 10), new THREE.MeshBasicMaterial({ color: cor }))
         dot.raycast = () => {}
         flowGroup.add(dot)
         return { dot, offset: i / count }
       })
-      return { curve, dots, speed }
+      flows.push({ curve, dots, speed })
     }
 
-    const flows = [
-      // Ar frio: grade -> filtro -> turbo -> intercooler -> admissão
-      criarFluxo3D([
-        new THREE.Vector3(0.65, 0.85, 2.05),
-        new THREE.Vector3(1.75, 0.85, 1.15),
-        new THREE.Vector3(1.45, 0.85, 0.3),
-        new THREE.Vector3(0.95, 0.62, -0.45),
-        new THREE.Vector3(1.15, 0.16, 1.82),
-        new THREE.Vector3(-1.15, 0.16, 1.82),
-        new THREE.Vector3(0.92, 1.24, 0.3),
-        new THREE.Vector3(0.55, 1.24, -0.2),
-      ], 0x6cc4ff, 10, 0.28),
-      // Água arrefecimento: radiador <-> motor <-> reservatório
-      criarFluxo3D([
-        new THREE.Vector3(-0.42, 1.0, 0.8),
-        new THREE.Vector3(-0.98, 0.98, 1.68),
-        new THREE.Vector3(0.95, 0.52, 1.68),
-        new THREE.Vector3(0.45, 0.5, 0.75),
-        new THREE.Vector3(-0.2, 0.8, 0.2),
-      ], 0x3f7fb0, 7, 0.22),
-      // Escape quente: cabeçote -> turbina -> catalisador -> saída
-      criarFluxo3D([
-        new THREE.Vector3(0.55, 0.98, 0.12),
-        new THREE.Vector3(0.95, 0.68, -0.86),
-        new THREE.Vector3(0.95, 0.34, -1.25),
-        new THREE.Vector3(0.5, -0.05, -2.05),
-      ], 0xff5722, 6, 0.36),
-      // Elétrica: alternador -> bateria -> bobinas
-      criarFluxo3D([
-        new THREE.Vector3(-0.82, 0.72, 0.55),
-        new THREE.Vector3(-1.5, 0.58, -1.25),
-        new THREE.Vector3(-0.4, 1.56, -0.5),
-        new THREE.Vector3(0, 1.58, 0.54),
-      ], 0xf5c366, 5, 0.3),
-    ]
+    if (estiloJdm === 'evo') {
+      // === MITSUBISHI LANCER EVO / ECLIPSE (4G63T TRANSVERSAL) ===
+      const block = box('motor', 1.95, 0.84, 1.1, 0x3b424d, { metalness: 0.65, roughness: 0.4 })
+      block.position.set(-0.1, 0.42, 0.05)
+      const sump = box('motor', 1.85, 0.28, 1.0, 0x22262e)
+      sump.position.set(-0.1, -0.1, 0.05)
+      const head = box('motor', 1.9, 0.4, 1.06, 0x9aa3b0, { metalness: 0.72, roughness: 0.26 })
+      head.position.set(-0.1, 1.04, 0.05)
+      // Famosa tampa de válvulas vermelha DOHC 16V transversal
+      const vc = box('motor', 1.84, 0.22, 0.96, 0xc62828, { metalness: 0.35, roughness: 0.35 })
+      vc.position.set(-0.1, 1.35, 0.05)
+      const vcLettering = box('motor', 1.4, 0.04, 0.14, 0xe7eaee)
+      vcLettering.position.set(-0.1, 1.47, 0.18)
+      scene.add(block, sump, head, vc, vcLettering)
 
-    // ==================== 13. DESTAQUE, RAYCASTING & ANIMAÇÃO ====================
+      const X_EVO = [-0.72, -0.31, 0.1, 0.51]
+      X_EVO.forEach((x, i) => {
+        const coil = box('eletrica', 0.2, 0.12, 0.2, 0x1b2029)
+        coil.position.set(x, 1.5, -0.05)
+        scene.add(coil)
+
+        const p = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.24, 18), mat(0xe7eaee, { metalness: 0.85, roughness: 0.2 }))
+        p.position.set(x, 0.52, 0.05)
+        p.visible = false
+        p.raycast = () => {}
+        scene.add(p)
+        internalMovers.push({ mesh: p, mode: 'piston', delta: [0, Math.PI, Math.PI, 0][i] })
+
+        // Coletor de escape na FRENTE (+Z) levando ao turbo Twin-Scroll
+        tuboCurva('escape', [new THREE.Vector3(x, 0.96, 0.55), new THREE.Vector3(x * 0.45, 0.72, 0.92), new THREE.Vector3(-0.1, 0.58, 1.05)], 0.058, 0x8a523e)
+        // Coletor de admissão ATRÁS (-Z)
+        tuboCurva('admissao', [new THREE.Vector3(x, 1.06, -0.45), new THREE.Vector3(x, 1.06, -0.82)], 0.06, 0x9aa3b0)
+      })
+      const plenum = cil('admissao', 0.16, 1.75, 0x9aa3b0, 18, { metalness: 0.65 })
+      plenum.rotation.z = Math.PI / 2
+      plenum.position.set(-0.1, 1.06, -0.92)
+      scene.add(plenum)
+
+      // Turbo frontal + Grande Intercooler frontal (FMIC)
+      addTurboUnit(-0.1, 0.55, 1.15, Math.PI / 2)
+      const fmic = box('turbo', 2.9, 0.56, 0.24, 0xb8c2d0, { metalness: 0.85, roughness: 0.22 })
+      fmic.position.set(0, 0.22, 1.88)
+      scene.add(fmic)
+      tuboCurva('turbo', [new THREE.Vector3(0.05, 0.45, 1.25), new THREE.Vector3(1.3, 0.24, 1.65), new THREE.Vector3(1.42, 0.22, 1.86)], 0.078, 0xcfd6e0, { metalness: 0.85 })
+      tuboCurva('turbo', [new THREE.Vector3(-1.42, 0.22, 1.86), new THREE.Vector3(-1.48, 0.88, 0.75), new THREE.Vector3(-0.98, 1.06, -0.92)], 0.078, 0xcfd6e0, { metalness: 0.85 })
+
+      // Filtro de ar cônico esportivo (+X)
+      const cone = cil('admissao', 0.28, 0.48, 0xe53935, 20)
+      cone.rotation.z = Math.PI / 2
+      cone.position.set(1.68, 0.84, 0.75)
+      scene.add(cone)
+      tuboCurva('admissao', [new THREE.Vector3(1.42, 0.84, 0.75), new THREE.Vector3(0.85, 0.78, 1.1), new THREE.Vector3(0.14, 0.56, 1.15)], 0.095, 0xcfd6e0, { metalness: 0.8 })
+
+      // Correia na lateral direita (-X do motor transversal)
+      makePulley('distribuicao', -1.16, 0.25, 0.05, 0.2, 0xd99a2b, Math.PI / 2)
+      makePulley('distribuicao', -1.16, 1.08, -0.14, 0.18, 0x9aa3b2, Math.PI / 2)
+      makePulley('distribuicao', -1.16, 1.08, 0.24, 0.18, 0x9aa3b2, Math.PI / 2)
+      makePulley('eletrica', -1.16, 0.62, -0.48, 0.13, 0xf5c366, Math.PI / 2)
+
+      const alternator = cil('eletrica', 0.22, 0.36, 0x8f97a4, 18)
+      alternator.rotation.z = Math.PI / 2
+      alternator.position.set(-0.92, 0.62, -0.48)
+      scene.add(alternator)
+
+      beltCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-1.16, 1.26, -0.14),
+        new THREE.Vector3(-1.16, 1.26, 0.24),
+        new THREE.Vector3(-1.16, 0.25, 0.25),
+        new THREE.Vector3(-1.16, 0.62, -0.61),
+      ], true)
+      scene.add(add('distribuicao', new THREE.Mesh(new THREE.TubeGeometry(beltCurve, 64, 0.028, 8, true), mat(0x20242c))))
+
+      criarFluxo3D([new THREE.Vector3(1.75, 0.84, 0.75), new THREE.Vector3(0.14, 0.56, 1.15), new THREE.Vector3(1.4, 0.22, 1.86), new THREE.Vector3(-1.4, 0.22, 1.86), new THREE.Vector3(-0.98, 1.06, -0.92)], 0x6cc4ff, 10, 0.3)
+      criarFluxo3D([new THREE.Vector3(-0.1, 0.96, 0.55), new THREE.Vector3(-0.1, 0.55, 1.05), new THREE.Vector3(-0.1, 0.15, -1.6)], 0xff5722, 6, 0.36)
+    } else if (estiloJdm === 'r34') {
+      // === NISSAN SKYLINE GT-R R34 (RB26DETT — 6 CILINDROS EM LINHA BITURBO) ===
+      const block = box('motor', 1.15, 0.86, 2.55, 0x2c323c, { metalness: 0.65, roughness: 0.4 })
+      block.position.set(0, 0.42, -0.15)
+      const sump = box('motor', 1.08, 0.3, 2.45, 0x1d2128)
+      sump.position.set(0, -0.12, -0.15)
+      const head = box('motor', 1.12, 0.4, 2.5, 0x9aa3b0, { metalness: 0.72 })
+      head.position.set(0, 1.05, -0.15)
+      // Tampas duplas clássicas RB26
+      const vcL = box('motor', 0.42, 0.22, 2.44, 0x9aa3b0, { metalness: 0.7, roughness: 0.28 })
+      vcL.position.set(-0.32, 1.35, -0.15)
+      const vcR = box('motor', 0.42, 0.22, 2.44, 0x9aa3b0, { metalness: 0.7, roughness: 0.28 })
+      vcR.position.set(0.32, 1.35, -0.15)
+      const valley = box('motor', 0.28, 0.14, 2.38, 0x1956b8, { metalness: 0.5, roughness: 0.3 })
+      valley.position.set(0, 1.32, -0.15)
+      scene.add(block, sump, head, vcL, vcR, valley)
+
+      const Z6 = [-1.18, -0.77, -0.36, 0.05, 0.46, 0.87]
+      const D6 = [0, (4 * Math.PI) / 3, (2 * Math.PI) / 3, (2 * Math.PI) / 3, (4 * Math.PI) / 3, 0]
+      Z6.forEach((z, i) => {
+        const coil = box('eletrica', 0.18, 0.12, 0.18, 0x1b2029)
+        coil.position.set(0, 1.44, z)
+        scene.add(coil)
+
+        const p = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.22, 18), mat(0xe7eaee, { metalness: 0.85 }))
+        p.position.set(0, 0.52, z)
+        p.visible = false
+        p.raycast = () => {}
+        scene.add(p)
+        internalMovers.push({ mesh: p, mode: 'piston', delta: D6[i] })
+
+        // 6 dutos individuais de admissão (+X)
+        tuboCurva('admissao', [new THREE.Vector3(0.54, 1.08, z), new THREE.Vector3(0.88, 1.18, z), new THREE.Vector3(1.05, 1.05, z)], 0.055, 0xa8b0bd)
+        // 6 saídas de escape (-X) para os 2 turbos paralelos
+        const tz = i < 3 ? -0.77 : 0.46
+        tuboCurva('escape', [new THREE.Vector3(-0.54, 0.96, z), new THREE.Vector3(-0.88, 0.82, z), new THREE.Vector3(-0.98, 0.62, tz)], 0.052, 0x7d4c3c)
+      })
+      const plenum = cil('admissao', 0.2, 2.35, 0x9aa3b0, 18, { metalness: 0.65 })
+      plenum.rotation.x = Math.PI / 2
+      plenum.position.set(1.05, 1.05, -0.15)
+      scene.add(plenum)
+
+      // BITURBO PARALELO (-X) + Intercooler frontal
+      addTurboUnit(-1.05, 0.58, -0.77, -Math.PI / 2)
+      addTurboUnit(-1.05, 0.58, 0.46, -Math.PI / 2)
+      const fmic = box('turbo', 2.8, 0.52, 0.22, 0xb8c2d0, { metalness: 0.85 })
+      fmic.position.set(0, 0.2, 1.88)
+      scene.add(fmic)
+      tuboCurva('turbo', [new THREE.Vector3(-1.2, 0.48, 0.46), new THREE.Vector3(-1.35, 0.22, 1.35), new THREE.Vector3(-1.35, 0.2, 1.86)], 0.072, 0xcfd6e0, { metalness: 0.85 })
+      tuboCurva('turbo', [new THREE.Vector3(1.35, 0.2, 1.86), new THREE.Vector3(1.35, 0.8, 1.35), new THREE.Vector3(1.05, 1.05, 0.98)], 0.078, 0xcfd6e0, { metalness: 0.85 })
+
+      const airbox = box('admissao', 0.72, 0.52, 0.95, 0x1b2028)
+      airbox.position.set(1.75, 0.62, 0.85)
+      scene.add(airbox)
+
+      makePulley('distribuicao', 0, 0.25, 1.18, 0.22, 0xd99a2b)
+      makePulley('distribuicao', -0.26, 1.12, 1.16, 0.19, 0x4aa3df)
+      makePulley('distribuicao', 0.26, 1.12, 1.16, 0.19, 0x4aa3df)
+      makePulley('eletrica', 0.72, 0.55, 1.17, 0.13, 0xf5c366)
+      const alternator = cil('eletrica', 0.22, 0.38, 0x8f97a4, 18)
+      alternator.rotation.x = Math.PI / 2
+      alternator.position.set(0.72, 0.55, 0.9)
+      scene.add(alternator)
+
+      beltCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-0.26, 1.3, 1.16),
+        new THREE.Vector3(0.26, 1.3, 1.16),
+        new THREE.Vector3(0.76, 0.55, 1.17),
+        new THREE.Vector3(0, 0.04, 1.18),
+      ], true)
+      scene.add(add('distribuicao', new THREE.Mesh(new THREE.TubeGeometry(beltCurve, 64, 0.028, 8, true), mat(0x20242c))))
+
+      criarFluxo3D([new THREE.Vector3(1.75, 0.85, 0.85), new THREE.Vector3(-1.15, 0.58, 0.46), new THREE.Vector3(-1.35, 0.2, 1.86), new THREE.Vector3(1.35, 0.2, 1.86), new THREE.Vector3(1.05, 1.05, -0.2)], 0x6cc4ff, 11, 0.3)
+      criarFluxo3D([new THREE.Vector3(-0.54, 0.96, -0.36), new THREE.Vector3(-1.05, 0.58, -0.77), new THREE.Vector3(-0.9, 0.1, -1.8)], 0xff5722, 6, 0.36)
+    } else if (estiloJdm === 'rx7') {
+      // === MAZDA RX-7 FD3S (13B-REW BI-ROTOR WANKEL RECUADO) ===
+      // Bloco rotativo curto, baixo e bem atrás (distribuição 50:50)
+      const keg = cil('motor', 0.46, 0.95, 0x9aa3b0, 28, { metalness: 0.72, roughness: 0.3 })
+      keg.rotation.x = Math.PI / 2
+      keg.position.set(0, 0.42, -0.55)
+      const kegCenter = cil('motor', 0.48, 0.14, 0x2a303a, 28)
+      kegCenter.rotation.x = Math.PI / 2
+      kegCenter.position.set(0, 0.42, -0.55)
+      // Coletor de admissão superior característico do 13B-REW
+      const uiM = box('admissao', 0.62, 0.26, 0.92, 0xb8c0cc, { metalness: 0.7, roughness: 0.28 })
+      uiM.position.set(0.1, 1.04, -0.55)
+      scene.add(keg, kegCenter, uiM)
+      ;[-0.78, -0.32].forEach(z => {
+        const rotorMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.18, 3), mat(0xe53935, { metalness: 0.6 }))
+        rotorMesh.rotation.x = Math.PI / 2
+        rotorMesh.position.set(0, 0.42, z)
+        rotorMesh.visible = false
+        rotorMesh.raycast = () => {}
+        scene.add(rotorMesh)
+        internalMovers.push({ mesh: rotorMesh, mode: 'rotor' })
+
+        // 2 velas por rotor na lateral esquerda (-X)
+        const plug = cil('eletrica', 0.04, 0.18, 0xf2f4f7, 10)
+        plug.rotation.z = Math.PI / 2
+        plug.position.set(-0.5, 0.42, z)
+        scene.add(plug)
+      })
+
+      // Biturbo sequencial na lateral (+X)
+      addTurboUnit(0.75, 0.48, -0.78, Math.PI / 2)
+      addTurboUnit(0.75, 0.48, -0.32, Math.PI / 2)
+      tuboCurva('escape', [new THREE.Vector3(0.42, 0.35, -0.55), new THREE.Vector3(0.75, 0.48, -0.55), new THREE.Vector3(0.6, 0.12, -1.65)], 0.065, 0x8a523e)
+
+      // V-Mount Intercooler inclinado na frente (icônico de RX-7!)
+      const vmic = box('turbo', 2.2, 0.16, 0.72, 0xb8c2d0, { metalness: 0.85 })
+      vmic.position.set(0, 0.72, 1.15)
+      vmic.rotation.x = -0.38
+      scene.add(vmic)
+      tuboCurva('turbo', [new THREE.Vector3(0.85, 0.48, -0.32), new THREE.Vector3(1.1, 0.62, 0.55), new THREE.Vector3(0.95, 0.72, 1.1)], 0.075, 0xcfd6e0, { metalness: 0.85 })
+      tuboCurva('turbo', [new THREE.Vector3(-0.95, 0.72, 1.1), new THREE.Vector3(-0.4, 1.0, 0.3), new THREE.Vector3(0.1, 1.04, -0.15)], 0.075, 0xcfd6e0, { metalness: 0.85 })
+
+      const airbox = box('admissao', 0.82, 0.35, 0.52, 0x1b2028)
+      airbox.position.set(1.5, 0.65, 1.15)
+      scene.add(airbox)
+
+      makePulley('distribuicao', 0, 0.42, 0.02, 0.2, 0xd99a2b)
+      makePulley('eletrica', -0.45, 0.85, 0.02, 0.13, 0xf5c366)
+      const alternator = cil('eletrica', 0.2, 0.34, 0x8f97a4, 18)
+      alternator.rotation.x = Math.PI / 2
+      alternator.position.set(-0.45, 0.85, -0.24)
+      scene.add(alternator)
+
+      beltCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-0.45, 0.98, 0.02),
+        new THREE.Vector3(0.2, 0.42, 0.02),
+        new THREE.Vector3(-0.2, 0.22, 0.02),
+      ], true)
+      scene.add(add('distribuicao', new THREE.Mesh(new THREE.TubeGeometry(beltCurve, 48, 0.026, 8, true), mat(0x20242c))))
+
+      criarFluxo3D([new THREE.Vector3(1.5, 0.72, 1.15), new THREE.Vector3(0.85, 0.55, -0.32), new THREE.Vector3(0.95, 0.75, 1.1), new THREE.Vector3(-0.95, 0.75, 1.1), new THREE.Vector3(0.1, 1.08, -0.5)], 0x6cc4ff, 10, 0.3)
+      criarFluxo3D([new THREE.Vector3(0.42, 0.35, -0.55), new THREE.Vector3(0.75, 0.48, -0.55), new THREE.Vector3(0.6, 0.12, -1.65)], 0xff5722, 6, 0.38)
+    } else {
+      // === PADRÃO MOTORLAB (4 CILINDROS LONGITUDINAL COM CAPA ACÚSTICA REMOVÍVEL) ===
+      const block = box('motor', 1.28, 0.88, 1.95, 0x626b78, { metalness: 0.65, roughness: 0.35 })
+      block.position.set(0, 0.42, -0.1)
+      const sump = box('motor', 1.18, 0.32, 1.85, 0x262b34, { roughness: 0.55 })
+      sump.position.set(0, -0.12, -0.1)
+      const head = box('motor', 1.22, 0.42, 1.88, 0x9aa3b0, { metalness: 0.7, roughness: 0.28 })
+      head.position.set(0, 1.07, -0.1)
+      const vc = box('motor', 1.06, 0.22, 1.76, 0x2a303b, { metalness: 0.45, roughness: 0.4 })
+      vc.position.set(0, 1.38, -0.1)
+      scene.add(block, sump, head, vc)
+
+      const Z4 = [-0.72, -0.3, 0.12, 0.54]
+      const D4 = [0, Math.PI, Math.PI, 0]
+      const fuelRail = cil('eletrica', 0.045, 1.62, 0xcfd5de, 14, { metalness: 0.8, roughness: 0.2 })
+      fuelRail.rotation.x = Math.PI / 2
+      fuelRail.position.set(0.38, 1.48, -0.1)
+      scene.add(fuelRail)
+
+      Z4.forEach((z, i) => {
+        const coil = box('eletrica', 0.22, 0.14, 0.2, 0xe53935, { roughness: 0.38 })
+        coil.position.set(0, 1.54, z)
+        scene.add(coil)
+
+        const p = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.24, 20), mat(0xe7eaee, { metalness: 0.85, roughness: 0.2 }))
+        p.position.set(0, 0.55, z)
+        p.visible = false
+        p.raycast = () => {}
+        scene.add(p)
+        internalMovers.push({ mesh: p, mode: 'piston', delta: D4[i] })
+
+        tuboCurva('admissao', [new THREE.Vector3(0.92, 1.16, z), new THREE.Vector3(0.68, 1.24, z), new THREE.Vector3(0.55, 1.12, z)], 0.068, 0x353c48)
+        tuboCurva('escape', [new THREE.Vector3(0.55, 0.98, z), new THREE.Vector3(0.86, 0.86, z), new THREE.Vector3(0.95, 0.68, -0.86)], 0.062, 0x7d4c3c)
+      })
+
+      coverGroup = new THREE.Group()
+      coverGroup.position.set(0, 1.64, -0.08)
+      scene.add(coverGroup)
+      coverGroup.add(add('capa', new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.16, 1.98), mat(0x1f242c, { roughness: 0.52 }))))
+      const acHump = add('capa', new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.1, 1.72), mat(0x2d333f)))
+      acHump.position.set(-0.08, 0.11, 0)
+      const acStripe = add('capa', new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.03, 1.56), mat(0xe53935)))
+      acStripe.position.set(0.22, 0.17, 0)
+      coverGroup.add(acHump, acStripe)
+
+      const airbox = box('admissao', 0.92, 0.68, 1.15, 0x1e222b)
+      airbox.position.set(1.75, 0.58, 0.85)
+      const plenum = cil('admissao', 0.18, 1.55, 0x2a303a, 18)
+      plenum.rotation.x = Math.PI / 2
+      plenum.position.set(0.92, 1.16, -0.1)
+      scene.add(airbox, plenum)
+
+      addTurboUnit(0.95, 0.62, -0.72, 0)
+      const intercooler = box('turbo', 2.4, 0.42, 0.22, 0xa8b2c0, { metalness: 0.8 })
+      intercooler.position.set(0, 0.14, 1.86)
+      scene.add(intercooler)
+      tuboCurva('turbo', [new THREE.Vector3(0.95, 0.42, -0.58), new THREE.Vector3(1.18, 0.18, 0.4), new THREE.Vector3(1.15, 0.14, 1.82)], 0.075, 0x3b4454)
+      tuboCurva('turbo', [new THREE.Vector3(-1.15, 0.14, 1.82), new THREE.Vector3(-1.05, 0.55, 1.35), new THREE.Vector3(0.92, 1.12, 0.72)], 0.075, 0x2b323e)
+
+      makePulley('distribuicao', 0, 0.25, 0.96, 0.22, 0xd99a2b)
+      makePulley('distribuicao', -0.24, 1.12, 0.94, 0.19)
+      makePulley('distribuicao', 0.24, 1.12, 0.94, 0.19)
+      makePulley('eletrica', -0.82, 0.62, 0.95, 0.13, 0xf5c366)
+      const alternator = cil('eletrica', 0.24, 0.42, 0x8f97a4, 20)
+      alternator.rotation.x = Math.PI / 2
+      alternator.position.set(-0.82, 0.62, 0.66)
+      scene.add(alternator)
+
+      beltCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-0.24, 1.3, 0.94),
+        new THREE.Vector3(0.24, 1.3, 0.94),
+        new THREE.Vector3(0.22, 0.25, 0.96),
+        new THREE.Vector3(-0.88, 0.52, 0.95),
+      ], true)
+      scene.add(add('distribuicao', new THREE.Mesh(new THREE.TubeGeometry(beltCurve, 64, 0.028, 8, true), mat(0x20242c))))
+
+      criarFluxo3D([new THREE.Vector3(1.75, 0.85, 0.85), new THREE.Vector3(0.95, 0.62, -0.58), new THREE.Vector3(1.15, 0.14, 1.82), new THREE.Vector3(-1.15, 0.14, 1.82), new THREE.Vector3(0.92, 1.24, 0.3)], 0x6cc4ff, 10, 0.28)
+      criarFluxo3D([new THREE.Vector3(0.55, 0.98, 0.12), new THREE.Vector3(0.95, 0.68, -0.86), new THREE.Vector3(0.5, -0.05, -2.05)], 0xff5722, 6, 0.36)
+    }
+
+    if (beltCurve) {
+      beltMarkers = Array.from({ length: 10 }, (_, idx) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.07), mat(0xd99a2b))
+        m.raycast = () => {}
+        scene.add(m)
+        return { m, offset: idx / 10 }
+      })
+    }
+
+    // ==================== 4. RADIADOR, BATERIA E RESERVATÓRIOS (COMUNS AO COFRE) ====================
+    const radY = estiloJdm === 'rx7' ? 0.52 : 0.78
+    const radiator = box('arrefecimento', 2.5, 0.72, 0.18, 0x454e5c, { metalness: 0.65 })
+    radiator.position.set(0, radY, 1.7)
+    scene.add(radiator)
+
+    const fanHub = new THREE.Group()
+    fanHub.position.set(0, radY, 1.54)
+    scene.add(fanHub)
+    ;[0, 60, 120, 180, 240, 300].forEach(a => {
+      const blade = add('arrefecimento', new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.32, 0.02), mat(0x6c7584)))
+      blade.position.set(Math.sin((a * Math.PI) / 180) * 0.18, Math.cos((a * Math.PI) / 180) * 0.18, 0)
+      blade.rotation.z = -((a * Math.PI) / 180)
+      blade.rotation.y = 0.35
+      fanHub.add(blade)
+    })
+
+    tuboCurva('arrefecimento', [new THREE.Vector3(-0.98, radY + 0.15, 1.65), new THREE.Vector3(-0.7, 0.9, 1.05), new THREE.Vector3(-0.35, 0.9, 0.6)], 0.072, 0x1e222a)
+    criarFluxo3D([new THREE.Vector3(-0.35, 0.9, 0.6), new THREE.Vector3(-0.98, radY + 0.15, 1.65), new THREE.Vector3(0.95, radY - 0.15, 1.65), new THREE.Vector3(0.35, 0.55, 0.6)], 0x3f7fb0, 7, 0.22)
+
+    const battery = box('eletrica', 0.78, 0.54, 0.62, 0x1b2028)
+    battery.position.set(-1.75, 0.26, -1.42)
+    const batPos = box('eletrica', 0.14, 0.08, 0.14, 0xe53935)
+    batPos.position.set(-1.5, 0.56, -1.25)
+    scene.add(battery, batPos)
+
+    const expTank = add('reservatorios', new THREE.Mesh(new THREE.SphereGeometry(0.34, 20, 16), mat(0x28323e, { transparent: true, opacity: 0.62 })))
+    expTank.scale.set(1.1, 0.85, 1.3)
+    expTank.position.set(-1.68, 0.68, 0.45)
+    const expFluid = new THREE.Mesh(new THREE.SphereGeometry(0.27, 16, 12), mat(0x3f7fb0, { transparent: true, opacity: 0.75 }))
+    expFluid.scale.set(1.05, 0.6, 1.2)
+    expFluid.position.set(-1.68, 0.58, 0.45)
+    expFluid.raycast = () => {}
+    const dipRing = add('reservatorios', new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.022, 10, 20), mat(0xf5c366)))
+    dipRing.position.set(-0.62, 1.12, 0.22)
+    scene.add(expTank, expFluid, dipRing)
+
+    // ==================== 5. DESTAQUE, RAYCASTING & LOOP ====================
     const aplicarVisual = (s, h, xrayOn, hoodXray = S.current.capoXray) => {
       Object.entries(parts).forEach(([id, ms]) =>
         ms.forEach(m => {
@@ -617,30 +632,15 @@ export default function Cofre3D({ sel, hov, onSel, onHov }) {
           }
         })
       )
-      internalPistons.forEach(p => { p.visible = xrayOn })
+      internalMovers.forEach(o => { o.mesh.visible = xrayOn })
     }
 
     let tween = null
-    const irPara = k => {
-      tween = { p: new THREE.Vector3(...PRESETS[k][0]), t: new THREE.Vector3(...PRESETS[k][1]) }
-    }
+    const irPara = k => { tween = { p: new THREE.Vector3(...PRESETS[k][0]), t: new THREE.Vector3(...PRESETS[k][1]) } }
     const onControlStart = () => { tween = null }
     controls.addEventListener('start', onControlStart)
 
-    const aplicarEstilo = est => {
-      const cfg =
-        est === 'evo'
-          ? { body: 0xd5dbe3, cover: 0xc62828, stripe: 0x11151c, badge: 0xe53935 }
-          : est === 'r34'
-          ? { body: 0x1956b8, cover: 0xb0b8c4, stripe: 0x4aa3df, badge: 0x4aa3df }
-          : { body: 0xc62828, cover: 0x2a303b, stripe: 0xe53935, badge: 0x4aa3df }
-      bodyMats.forEach(m => m.color.setHex(cfg.body))
-      valveCover.material.color.setHex(cfg.cover)
-      acStripe.material.color.setHex(cfg.stripe)
-      acBadge.material.color.setHex(cfg.badge)
-    }
-
-    api.current = { aplicarVisual, irPara, aplicarEstilo }
+    api.current = { aplicarVisual, irPara }
 
     const ray = new THREE.Raycaster()
     const ptr = new THREE.Vector2()
@@ -693,12 +693,11 @@ export default function Cofre3D({ sel, hov, onSel, onHov }) {
     })
     ro.observe(el)
 
-    aplicarVisual(sel, hov, false)
+    aplicarVisual(sel, hov, S.current.xrayMotor, S.current.capoXray)
 
     let raf
     let last = performance.now()
     let phase = 0
-    const CRANK_DELTAS = [0, Math.PI, Math.PI, 0]
 
     const loop = now => {
       raf = requestAnimationFrame(loop)
@@ -709,20 +708,20 @@ export default function Cofre3D({ sel, hov, onSel, onHov }) {
       if (spd > 0) {
         phase += dt * spd
         fanHub.rotation.z -= dt * 4.5 * spd
-        turboRotor.rotation.z -= dt * 11 * spd
+        spinningRotors.forEach(r => { r.rotation.z -= dt * 11 * spd })
         pulleys.forEach(p => { p.g.rotation.z -= dt * 5 * spd * p.ratio })
         beltMarkers.forEach(({ m, offset }) => {
           const u = (((phase * 0.4 + offset) % 1) + 1) % 1
           beltCurve.getPointAt(u, m.position)
         })
         if (S.current.xrayMotor) {
-          internalPistons.forEach((p, idx) => {
-            p.position.y = 0.56 + Math.sin(phase * 10 + CRANK_DELTAS[idx]) * 0.16
+          internalMovers.forEach(o => {
+            if (o.mode === 'rotor') o.mesh.rotation.y += dt * 3.5 * spd
+            else o.mesh.position.y = 0.54 + Math.sin(phase * 10 + o.delta) * 0.15
           })
         }
       }
 
-      // Fluxos 3D visíveis e animados
       flowGroup.visible = S.current.fluxos
       if (S.current.fluxos) {
         const flowMult = spd > 0 ? spd : 0.35
@@ -734,19 +733,19 @@ export default function Cofre3D({ sel, hov, onSel, onHov }) {
         })
       }
 
-      // Abertura suave do capô
       const targetHoodRot = S.current.capoAberto ? -1.12 : 0
       hoodPivot.rotation.x += (targetHoodRot - hoodPivot.rotation.x) * 0.12
 
-      // Remoção suave da capa do motor (levanta e afasta/desaparece)
-      const targetCoverY = S.current.capaRemovida ? 3.25 : 1.64
-      const targetCoverZ = S.current.capaRemovida ? -1.25 : -0.08
-      const targetCoverScale = S.current.capaRemovida ? 0.01 : 1
-      coverGroup.position.y += (targetCoverY - coverGroup.position.y) * 0.14
-      coverGroup.position.z += (targetCoverZ - coverGroup.position.z) * 0.14
-      const sc = coverGroup.scale.x + (targetCoverScale - coverGroup.scale.x) * 0.16
-      coverGroup.scale.setScalar(sc)
-      coverGroup.visible = sc > 0.04
+      if (coverGroup) {
+        const targetCoverY = S.current.capaRemovida ? 3.25 : 1.64
+        const targetCoverZ = S.current.capaRemovida ? -1.25 : -0.08
+        const targetCoverScale = S.current.capaRemovida ? 0.01 : 1
+        coverGroup.position.y += (targetCoverY - coverGroup.position.y) * 0.14
+        coverGroup.position.z += (targetCoverZ - coverGroup.position.z) * 0.14
+        const sc = coverGroup.scale.x + (targetCoverScale - coverGroup.scale.x) * 0.16
+        coverGroup.scale.setScalar(sc)
+        coverGroup.visible = sc > 0.04
+      }
 
       if (tween) {
         camera.position.lerp(tween.p, 0.11)
@@ -777,7 +776,7 @@ export default function Cofre3D({ sel, hov, onSel, onHov }) {
       dom.remove()
       api.current = null
     }
-  }, [])
+  }, [estiloJdm])
 
   useEffect(() => { S.current.capoAberto = capoAberto }, [capoAberto])
   useEffect(() => {
@@ -792,10 +791,6 @@ export default function Cofre3D({ sel, hov, onSel, onHov }) {
     api.current?.aplicarVisual(sel, hov, xrayMotor, capoXray)
   }, [xrayMotor])
   useEffect(() => { api.current?.aplicarVisual(sel, hov, xrayMotor, capoXray) }, [sel, hov])
-  useEffect(() => {
-    api.current?.aplicarEstilo(estiloJdm)
-    if (estiloJdm !== 'padrao') setCapaRemovida(true)
-  }, [estiloJdm])
 
   const irPara = k => {
     setPresetAtivo(k)
@@ -815,6 +810,7 @@ export default function Cofre3D({ sel, hov, onSel, onHov }) {
   }
 
   const hovInfo = hov ? infoDe(hov) : null
+  const estiloAtual = ESTILOS.find(e => e[0] === estiloJdm)
 
   if (erro) {
     return (
@@ -826,17 +822,28 @@ export default function Cofre3D({ sel, hov, onSel, onHov }) {
 
   return (
     <div>
-      {/* Barra principal intuitiva */}
+      {/* Seletor de arquitetura real do cofre */}
+      <div className="ctl3d" style={{ marginTop: 0, marginBottom: 8 }}>
+        <div className="seg" role="group" aria-label="Modelo real do cofre">
+          {ESTILOS.map(([k, t]) => (
+            <button key={k} className={estiloJdm === k ? 'on' : ''} onClick={() => setEstiloJdm(k)}>{t}</button>
+          ))}
+        </div>
+      </div>
+      <p className="sub peq" style={{ margin: '0 0 10px' }}>{estiloAtual?.[3]}</p>
+
       <div className="ctl3d" style={{ marginTop: 0, marginBottom: 10 }}>
         <button className={'btn' + (capoAberto ? ' alt' : '')} onClick={() => setCapoAberto(v => !v)}>
           <Car size={16} />
           {capoAberto ? 'Fechar capô' : 'Abrir capô'}
         </button>
 
-        <button className={'btn' + (capaRemovida ? '' : ' alt')} onClick={() => setCapaRemovida(v => !v)}>
-          <Layers size={16} />
-          {capaRemovida ? 'Recolocar capa do motor' : 'Tirar capa do motor'}
-        </button>
+        {estiloJdm === 'padrao' && (
+          <button className={'btn' + (capaRemovida ? '' : ' alt')} onClick={() => setCapaRemovida(v => !v)}>
+            <Layers size={16} />
+            {capaRemovida ? 'Recolocar capa do motor' : 'Tirar capa do motor'}
+          </button>
+        )}
 
         <div className="seg" role="group" aria-label="Ângulos do cofre">
           {[
@@ -862,7 +869,6 @@ export default function Cofre3D({ sel, hov, onSel, onHov }) {
         </button>
       </div>
 
-      {/* Tour guiado pelo cofre */}
       {tourIdx !== null && (
         <div className="leitura" style={{ marginBottom: 12, borderLeftColor: 'var(--blue)' }}>
           <div className="cab">
@@ -881,13 +887,12 @@ export default function Cofre3D({ sel, hov, onSel, onHov }) {
         </div>
       )}
 
-      {/* Cena 3D */}
       <div className="vista3d-wrap" ref={wrapRef}>
         <div
           className="vista3d"
           ref={caixa}
           role="img"
-          aria-label="Modelo 3D completo do cofre do motor. Passe o mouse sobre os sistemas, clique na capa para removê-la e observe tudo funcionando."
+          aria-label="Modelo 3D completo do cofre do motor. Passe o mouse sobre os sistemas, troque a arquitetura do carro e observe tudo funcionando."
         />
 
         <div ref={tipRef} className="hover3d-card" style={{ opacity: hovInfo ? 1 : 0 }} aria-hidden={!hovInfo}>
@@ -904,10 +909,9 @@ export default function Cofre3D({ sel, hov, onSel, onHov }) {
           <i style={{ background: rpmModo === 0 ? '#92969E' : rpmModo > 2 ? '#E53935' : '#4caf50' }} />
           {rpmModo === 0 ? 'Motor desligado' : rpmModo > 2 ? 'Acelerando (~3.500 RPM)' : 'Marcha lenta (~850 RPM)'}
         </span>
-        <span className="tag3d baixo">Passe o mouse nas peças · Clique na capa do motor para tirar · Arraste para girar</span>
+        <span className="tag3d baixo">Passe o mouse nas peças · Troque o modelo JDM acima · Arraste para girar</span>
       </div>
 
-      {/* Controles de funcionamento */}
       <div className="ctl3d" style={{ justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
           <span className="sub peq">Funcionamento:</span>
@@ -919,11 +923,6 @@ export default function Cofre3D({ sel, hov, onSel, onHov }) {
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-          <div className="seg" role="group" aria-label="Estilo do cofre">
-            {[['padrao', 'Padrão'], ['evo', 'Evo / Eclipse'], ['r34', 'Skyline R34']].map(([k, t]) => (
-              <button key={k} className={estiloJdm === k ? 'on' : ''} onClick={() => setEstiloJdm(k)}>{t}</button>
-            ))}
-          </div>
           <button className={'chip' + (capoXray ? ' on' : '')} onClick={() => setCapoXray(x => !x)}>
             Capô Raio-X
           </button>
@@ -933,7 +932,7 @@ export default function Cofre3D({ sel, hov, onSel, onHov }) {
           </button>
           <button className={'chip' + (xrayMotor ? ' on' : '')} onClick={() => setXrayMotor(x => !x)}>
             <Eye size={14} style={{ verticalAlign: 'middle', marginRight: 5 }} />
-            Ver pistões dentro
+            {estiloJdm === 'rx7' ? 'Ver rotores dentro' : 'Ver pistões dentro'}
           </button>
           <button className="chip" onClick={() => { setCapoAberto(true); setCapoXray(false); setCapaRemovida(false); irPara('geral') }}>
             <RotateCcw size={13} style={{ verticalAlign: 'middle', marginRight: 4 }} /> Resetar
@@ -952,7 +951,6 @@ export default function Cofre3D({ sel, hov, onSel, onHov }) {
           <span><i style={{ background: '#6cc4ff' }} />Ar frio e turbo</span>
           <span><i style={{ background: '#3f7fb0' }} />Líquido de arrefecimento</span>
           <span><i style={{ background: '#ff5722' }} />Gases quentes de escape</span>
-          <span><i style={{ background: '#f5c366' }} />Energia elétrica / Ignição</span>
         </div>
       )}
     </div>
