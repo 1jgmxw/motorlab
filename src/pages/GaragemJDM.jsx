@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Flame, ArrowRight, Wrench, Gauge, AlertTriangle, BookOpen } from 'lucide-react'
+import { ArrowRight, Wrench, Gauge, AlertTriangle, BookOpen } from 'lucide-react'
 import { jdm, fontesJdm } from '../data/jdm.js'
 import Dica from '../components/Dica.jsx'
 
@@ -9,18 +9,13 @@ export default function GaragemJDM() {
 
   return (
     <>
-      <div className="cab">
-        <div>
-          <h1>Garagem JDM · Motores Lendários</h1>
-          <p className="sub" style={{ margin: 0 }}>
-            Entenda a engenharia por trás dos ícones japoneses — explicado de forma simples, conectado aos simuladores do MotorLab.
-          </p>
-        </div>
-        <span className="pill red-pill"><Flame size={13} /> Cultura JDM</span>
-      </div>
+      <h1>Garagem JDM</h1>
+      <p className="sub" style={{ marginTop: 0 }}>
+        Entenda a engenharia por trás dos ícones japoneses, conectado diretamente aos simuladores do MotorLab.
+      </p>
 
       <Dica>
-        Escolha um carro abaixo para descobrir o segredo do motor dele e pular direto para o simulador correspondente (Rotativo do RX-7, Turbo do Evo/Eclipse ou Biturbo do Skyline R34).
+        Escolha um carro abaixo para descobrir o segredo do motor dele e pular direto para o simulador correspondente.
       </Dica>
 
       {/* Cards de seleção rápida dos carros JDM */}
@@ -33,7 +28,7 @@ export default function GaragemJDM() {
             onClick={() => setSelId(c.id)}
           >
             <div className="jdm-card-top">
-              <span className="pill" style={{ borderColor: c.cor, color: c.cor }}>{c.motor}</span>
+              <strong style={{ color: c.cor, fontSize: '0.875rem' }}>{c.motor}</strong>
               <small className="num sub">{c.anos}</small>
             </div>
             <h3>{c.carro}</h3>
@@ -46,15 +41,15 @@ export default function GaragemJDM() {
       <section className="card" style={{ borderTop: `3px solid ${item.cor}`, marginTop: 16 }}>
         <div className="cab" style={{ marginBottom: 10 }}>
           <div>
-            <span className="pill" style={{ borderColor: item.cor, color: item.cor }}>{item.motor}</span>
-            <h2 style={{ margin: '8px 0 2px', fontSize: '1.5rem' }}>{item.carro}</h2>
+            <small style={{ color: item.cor, fontWeight: 600, fontSize: '0.875rem' }}>{item.motor}</small>
+            <h2 style={{ margin: '4px 0 2px', fontSize: '1.45rem' }}>{item.carro}</h2>
             <p className="sub peq" style={{ margin: 0 }}>{item.anos} · {item.resumo}</p>
           </div>
-          <div className="acoes" style={{ marginTop: 0 }}>
+          <div className="acoes" style={{ marginTop: 0, alignItems: 'center', gap: 14 }}>
             <a className="btn" href={item.lab}>
               {item.labRotulo} <ArrowRight size={15} />
             </a>
-            <a className="btn alt" href={item.sim}>{item.simRotulo}</a>
+            <a className="lk" href={item.sim}>{item.simRotulo}</a>
           </div>
         </div>
 

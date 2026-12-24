@@ -15,11 +15,8 @@ export default function DetalhePeca({ c, e, onSel }) {
 
   return (
     <div className="card">
-      <div className="cab" style={{ marginBottom: 6 }}>
-        <h2 style={{ margin: 0 }}>{c.nome}</h2>
-        <span className="pill red-pill">Selecionada</span>
-      </div>
-      <p style={{ margin: '0 0 12px', color: '#dfe5ee', fontSize: '1.02rem' }}>{c.funcao}</p>
+      <h2 style={{ margin: '0 0 6px' }}>{c.nome}</h2>
+      <p style={{ margin: '0 0 12px', color: 'var(--txt)', fontSize: '1rem' }}>{c.funcao}</p>
 
       <div className="abas" role="tablist">
         {abas.map(([k, t]) => (

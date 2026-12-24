@@ -61,14 +61,11 @@ export default function RotativoSim() {
 
   return (
     <section className="card sim" style={{ marginTop: 14 }}>
-      <div className="cab">
-        <div>
-          <h2 style={{ marginTop: 0, marginBottom: 4 }}>Simulação C: Motor Rotativo Wankel (Mazda RX-7 · 13B)</h2>
-          <p className="sub peq" style={{ margin: 0 }}>
-            Sem pistões nem válvulas: o rotor triangular gira sempre no mesmo sentido enquanto o eixo excêntrico gira 3× mais rápido.
-          </p>
-        </div>
-        <span className="pill red-pill">JDM · Mazda RX-7</span>
+      <div>
+        <h2 style={{ marginTop: 0, marginBottom: 4 }}>Simulação C: Motor Rotativo Wankel (Mazda RX-7 · 13B)</h2>
+        <p className="sub peq" style={{ margin: 0 }}>
+          Sem pistões nem válvulas: o rotor triangular gira sempre no mesmo sentido enquanto o eixo excêntrico gira 3× mais rápido.
+        </p>
       </div>
 
       <div className="simgrid" style={{ marginTop: 12 }}>

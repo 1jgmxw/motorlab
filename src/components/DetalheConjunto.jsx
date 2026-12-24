@@ -2,10 +2,7 @@ export default function DetalheConjunto({ c, onSel }) {
   if (!c) return null
   return (
     <div className="card">
-      <div className="cab" style={{ marginBottom: 6 }}>
-        <h2 style={{ margin: 0 }}>{c.nome}</h2>
-        <span className="pill" style={{ borderColor: c.cor, color: c.cor }}>Sistema do cofre</span>
-      </div>
+      <h2 style={{ margin: '0 0 10px' }}>{c.nome}</h2>
       <p><b>O que faz:</b> {c.faz}</p>
       <p><b>Onde fica no cofre:</b> {c.onde}</p>
       <p><b>Como trabalha com o resto do carro:</b> {c.relacao}</p>

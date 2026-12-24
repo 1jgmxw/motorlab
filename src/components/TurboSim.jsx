@@ -42,12 +42,9 @@ export default function TurboSim() {
 
   return (
     <section className="card sim" style={{ marginTop: 14 }}>
-      <div className="cab">
-        <div>
-          <h2 style={{ marginTop: 0, marginBottom: 4 }}>Simulação B: Turbocompressor, Intercooler e Wastegate</h2>
-          <p className="sub peq" style={{ margin: 0 }}>Veja como os gases de escape acionam o compressor e como o intercooler resfria o ar comprimido.</p>
-        </div>
-        <span className="pill blue-pill">Interativo em tempo real</span>
+      <div>
+        <h2 style={{ marginTop: 0, marginBottom: 4 }}>Simulação B: Turbocompressor, Intercooler e Wastegate</h2>
+        <p className="sub peq" style={{ margin: 0 }}>Veja como os gases de escape acionam o compressor e como o intercooler resfria o ar comprimido.</p>
       </div>
 
       <div className="acoes" role="group" aria-label="Cenários de turbo" style={{ margin: '12px 0' }}>
