@@ -22,7 +22,7 @@ function gerarEpitrocoide() {
 
 export default function RotativoSim() {
   const [theta, setTheta] = useState(120) // 0° a 1080° (3 voltas do eixo = 1 volta do rotor)
-  const [rodando, setRodando] = useState(true)
+  const [rodando, setRodando] = useState(() => typeof window !== 'undefined' ? !window.matchMedia('(prefers-reduced-motion: reduce)').matches : true)
   const [vel, setVel] = useState(0.5)
 
   useAnimacao(rodando, vel * 1.4, d => setTheta(p => (p + d) % 1080))

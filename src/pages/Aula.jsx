@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { Check } from 'lucide-react'
 import { todasAulas } from '../data/modules.js'
 import { conteudo } from '../data/conteudo.js'
 function Quiz({ id, quiz, onNota }) {
@@ -29,7 +30,7 @@ export default function Aula({ id, progresso }) {
       <h2>Resumo</h2><ul>{c.resumo.map(r => <li key={r}>{r}</li>)}</ul>
       <Quiz key={id} id={id} quiz={c.quiz} onNota={progresso.nota} />
       {c.f && <><h2>Fontes de referência</h2><p className="sub" style={{ fontSize: '.9rem' }}>Texto escrito em português a partir destas fontes públicas. Consulte-as para o conteúdo original.</p><ul>{c.f.map(x => <li key={x.u}><a href={x.u} target="_blank" rel="noreferrer" style={{ color: 'var(--red)' }}>{x.n}</a></li>)}</ul></>}
-      <p><button className="btn" onClick={() => progresso.alternar(id)}>{feita ? '✔ Concluída (desmarcar)' : 'Marcar como concluída'}</button></p></>}
+      <p><button className="btn" onClick={() => progresso.alternar(id)}>{feita ? <><Check size={16} /> Concluída (desmarcar)</> : 'Marcar como concluída'}</button></p></>}
     <p style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
       {ant ? <a className="btn alt" href={'#/aula/' + ant.id}>← Anterior</a> : <span />}
       {prox && <a className="btn alt" href={'#/aula/' + prox.id}>Próxima →</a>}</p>

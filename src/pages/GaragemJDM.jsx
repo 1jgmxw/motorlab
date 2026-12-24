@@ -38,12 +38,13 @@ export default function GaragemJDM() {
       </div>
 
       {/* Ficha detalhada do carro selecionado */}
-      <section className="card" style={{ borderTop: `3px solid ${item.cor}`, marginTop: 16 }}>
+      <section className="card" style={{ borderColor: item.cor, marginTop: 16 }}>
         <div className="cab" style={{ marginBottom: 10 }}>
           <div>
-            <small style={{ color: item.cor, fontWeight: 600, fontSize: '0.875rem' }}>{item.motor}</small>
-            <h2 style={{ margin: '4px 0 2px', fontSize: '1.45rem' }}>{item.carro}</h2>
-            <p className="sub peq" style={{ margin: 0 }}>{item.anos} · {item.resumo}</p>
+            <h2 style={{ margin: '0 0 4px', fontSize: '1.45rem' }}>{item.carro}</h2>
+            <p className="sub peq" style={{ margin: 0 }}>
+              <strong style={{ color: item.cor }}>{item.motor}</strong> · {item.anos} · {item.resumo}
+            </p>
           </div>
           <div className="acoes" style={{ marginTop: 0, alignItems: 'center', gap: 14 }}>
             <a className="btn" href={item.lab}>
@@ -69,19 +70,19 @@ export default function GaragemJDM() {
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <div className="leitura" style={{ marginTop: 0, borderLeftColor: item.cor }}>
+            <div className="leitura" style={{ marginTop: 0, borderColor: item.cor }}>
               <b style={{ color: '#fff', display: 'flex', alignItems: 'center', gap: 6 }}>
                 <Wrench size={15} style={{ color: item.cor }} /> Por que esse motor virou lenda?
               </b>
               <p style={{ margin: '6px 0 0' }}>{item.porque}</p>
             </div>
 
-            <div className="leitura" style={{ marginTop: 0, borderLeftColor: 'var(--blue)' }}>
+            <div className="leitura" style={{ marginTop: 0, borderColor: 'var(--blue)' }}>
               <b style={{ color: '#8bd0ff' }}>O segredo da engenharia (em linguagem simples)</b>
               <p style={{ margin: '6px 0 0' }}>{item.conceito}</p>
             </div>
 
-            <div className="nota" style={{ borderLeftColor: 'var(--amber)' }}>
+            <div className="nota" style={{ borderColor: 'var(--amber)' }}>
               <b style={{ color: '#f5c366', display: 'flex', alignItems: 'center', gap: 6 }}>
                 <AlertTriangle size={15} /> Ponto de atenção mecânica
               </b>

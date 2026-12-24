@@ -53,9 +53,20 @@ function telemetriaCiclo(phi, diesel) {
 export default function Laboratorio({ inicial }) {
   const [aba, setAba] = useState(inicial === 'turbo' ? 'turbo' : inicial === 'rotativo' ? 'rotativo' : 'ciclo')
   const [phi, setPhi] = useState(90)
-  const [rodando, setRodando] = useState(true)
+  const [rodando, setRodando] = useState(() => typeof window !== 'undefined' ? !window.matchMedia('(prefers-reduced-motion: reduce)').matches : true)
   const [vel, setVel] = useState(0.5)
   const [diesel, setDiesel] = useState(false)
+
+  useEffect(() => {
+    const onKey = e => {
+      if (e.code === 'Space' && aba === 'ciclo' && !['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(e.target?.tagName)) {
+        e.preventDefault()
+        setRodando(r => !r)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [aba])
 
   useEffect(() => {
     if (inicial === 'turbo' || inicial === 'rotativo') setAba(inicial)
@@ -97,7 +108,7 @@ export default function Laboratorio({ inicial }) {
 
           <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(330px,1fr))', alignItems: 'start' }}>
             <div className="card">
-              <MotorSVG phi={phi} interativo={false} hud vb="40 0 290 424" diesel={diesel} />
+              <MotorSVG phi={phi} interativo={false} hud vb="0 0 326 424" diesel={diesel} />
             </div>
 
             <div className="card">

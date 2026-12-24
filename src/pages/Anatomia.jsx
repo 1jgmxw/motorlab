@@ -1,4 +1,4 @@
-import { useState, lazy, Suspense } from 'react'
+import { useState, useEffect, lazy, Suspense } from 'react'
 import { componentes } from '../data/componentes.js'
 import { eng } from '../data/engenharia.js'
 import { cofre } from '../data/cofre.js'
@@ -30,16 +30,16 @@ const dicas = {
 
 const modos = [['completo', 'Corte completo'], ['fluxos', 'Fluxos internos'], ['movel', 'Conjunto móvel']]
 const legendas = {
-  completo: [['#2f353d', 'Estrutura fixa'], ['#aab0b9', 'Peças móveis'], ['#E53935', 'Selecionada'], ['#4aa3df', 'Relacionada'], ['#d99a2b', 'Contato lubrificado']],
-  fluxos: [['#3f7fb0', 'Arrefecimento'], ['#d99a2b', 'Lubrificação / Combustível'], ['#6cc4ff', 'Admissão'], ['#E53935', 'Combustão'], ['#b8bcc6', 'Escape']],
-  movel: [['#E53935', 'Pistão, anéis, pino, biela e virabrequim']],
+  completo: [['#2f353d', 'Estrutura fixa'], ['#aab0b9', 'Peças móveis'], ['#E05A2B', 'Selecionada'], ['#4aa3df', 'Relacionada'], ['#d99a2b', 'Contato lubrificado']],
+  fluxos: [['#3f7fb0', 'Arrefecimento'], ['#d99a2b', 'Lubrificação / Combustível'], ['#6cc4ff', 'Admissão'], ['#E05A2B', 'Combustão'], ['#b8bcc6', 'Escape']],
+  movel: [['#E05A2B', 'Pistão, anéis, pino, biela e virabrequim']],
 }
 const explica = {
   completo: 'Estrutura fixa em cinza-escuro e peças móveis em cinza-claro. Ao selecionar uma peça, as relacionadas se destacam.',
   fluxos: 'As linhas animadas mostram por onde circulam líquido de arrefecimento, óleo, ar de admissão, combustível e gases de escape.',
   movel: 'Só as peças que se movimentam ficam em destaque; o resto fica translúcido.',
 }
-const legCima = [['#6cc4ff', 'Ar frio de admissão'], ['#3f7fb0', 'Água do radiador'], ['#E53935', 'Gases quentes'], ['#b8bcc6', 'Gases após o catalisador']]
+const legCima = [['#6cc4ff', 'Ar frio de admissão'], ['#3f7fb0', 'Água do radiador'], ['#E05A2B', 'Gases quentes'], ['#b8bcc6', 'Gases após o catalisador']]
 const embaralhar = a => [...a].sort(() => Math.random() - 0.5)
 
 export default function Anatomia() {
@@ -56,6 +56,13 @@ export default function Anatomia() {
   const [fluxC, setFluxC] = useState(true)
 
   useAnimacao(vista === 'corte' && vel > 0, vel, d => setPhi(p => (p + d) % 720))
+
+  useEffect(() => {
+    if (!des) return
+    const onKey = e => { if (e.key === 'Escape') setDes(null) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [des])
 
   const c = sel && componentes.find(x => x.id === sel)
   const relIds = !des && c ? c.rel.map(n => componentes.find(x => x.nome === n)?.id).filter(Boolean) : []

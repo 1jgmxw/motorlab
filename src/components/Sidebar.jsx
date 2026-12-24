@@ -9,6 +9,12 @@ export const itens = [
  ['/questionarios', 'Questionários', ListChecks, true], ['/glossario', 'Glossário', BookA, true],
  ['/progresso', 'Meu progresso', TrendingUp, true], ['/config', 'Configurações', Settings, true],
 ]
+const grupos = [
+  { titulo: 'Estudo', rotas: ['/', '/trilhas', '/questionarios', '/glossario'] },
+  { titulo: 'Oficina 3D & Labs', rotas: ['/anatomia', '/laboratorio', '/simuladores', '/jdm'] },
+  { titulo: 'Prática & Conta', rotas: ['/diagnostico', '/progresso', '/config'] },
+]
+
 export default function Sidebar({ rota, progresso }) {
   const [aberto, setAberto] = useState(false)
   const r = progresso ? resumo(progresso.p.feitas) : null
@@ -18,8 +24,16 @@ export default function Sidebar({ rota, progresso }) {
     <nav className={'side' + (aberto ? ' open' : '')} aria-label="Navegação principal" onClick={() => setAberto(false)}>
       <div className="logo"><i /><div><span>MotorLab</span><small>Engenharia Automotiva</small></div></div>
       <div className="side-links">
-        {itens.map(([to, nome, Icone]) => (
-          <a key={to} href={'#' + to} className={rota === to ? 'on' : ''}><Icone size={18} aria-hidden /><span>{nome}</span></a>
+        {grupos.map(g => (
+          <div key={g.titulo}>
+            <div className="side-group">{g.titulo}</div>
+            {g.rotas.map(path => {
+              const item = itens.find(([to]) => to === path)
+              if (!item) return null
+              const [to, nome, Icone] = item
+              return <a key={to} href={'#' + to} className={rota === to ? 'on' : ''}><Icone size={18} aria-hidden /><span>{nome}</span></a>
+            })}
+          </div>
         ))}
       </div>
       {r && <a className="side-prog" href="#/progresso">

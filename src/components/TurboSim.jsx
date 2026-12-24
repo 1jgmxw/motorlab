@@ -68,7 +68,7 @@ export default function TurboSim() {
 
             {/* Rótulos das zonas */}
             <text x="16" y="22" fontSize="11" fill="#6cc4ff" fontWeight="600">Lado frio (Admissão)</text>
-            <text x="524" y="22" fontSize="11" fill="#E53935" fontWeight="600" textAnchor="end">Lado quente (Escape)</text>
+            <text x="524" y="22" fontSize="11" fill="#E05A2B" fontWeight="600" textAnchor="end">Lado quente (Escape)</text>
 
             {/* Filtro de ar -> Compressor */}
             <rect x="16" y="114" width="44" height="52" rx="6" fill="#1a2029" stroke="#6b727e" strokeWidth="1.8" />
@@ -103,7 +103,7 @@ export default function TurboSim() {
             {/* Compressor -> Intercooler (ar comprimido aquece) */}
             <path d="M152 108 V56 H218" fill="none" stroke={boost > 0.3 ? '#ff8a3d' : '#4aa3df'} strokeWidth="6" strokeOpacity=".28" strokeLinecap="round" />
             <Fluxo tipo={boost > 0.35 ? 'oleo' : 'ar'} d="M152 108 V56 H216" n={3} dur={durFluxo} w={4} />
-            <text x="148" y="46" fontSize="9.5" fill={boost > 0.35 ? '#ffb74d' : '#8bd0ff'} textAnchor="middle">{tempPre} °C</text>
+            <text x="138" y="60" fontSize="9.5" fill={boost > 0.35 ? '#ffb74d' : '#8bd0ff'} textAnchor="end" fontWeight="600">{tempPre} °C</text>
 
             {/* Intercooler */}
             <rect x="220" y="34" width="100" height="44" rx="6" fill={intercooler ? '#132231' : '#261b17'} stroke={intercooler ? '#4aa3df' : '#6b727e'} strokeWidth="2" opacity={intercooler ? 1 : 0.45} />
@@ -117,7 +117,7 @@ export default function TurboSim() {
             {/* Intercooler -> Motor */}
             <path d="M320 56 H430 V206 H338" fill="none" stroke={corPosIC} strokeWidth="6" strokeOpacity=".28" strokeLinecap="round" strokeLinejoin="round" />
             <Fluxo tipo={intercooler || boost <= 0.35 ? 'ar' : 'oleo'} d="M320 56 H430 V206 H342" n={5} dur={durFluxo} w={4} />
-            <text x="436" y="136" fontSize="10" fill={corPosIC}>{tempPos} °C</text>
+            <text x="375" y="46" fontSize="9.5" fill={corPosIC} textAnchor="middle" fontWeight="600">{tempPos} °C</text>
 
             {/* Bloco Motor esquemático */}
             <rect x="206" y="206" width="128" height="62" rx="8" fill="#1a1f28" stroke="#6b727e" strokeWidth="2" />
@@ -127,7 +127,7 @@ export default function TurboSim() {
                 <text x={x + 8} y="236" fontSize="8" fill="#fff" textAnchor="middle">C{k + 1}</text>
               </g>
             ))}
-            <text x="270" y="260" fontSize="9.5" fill="#92969E" textAnchor="middle">Motor (câmara de combustão)</text>
+            <text x="270" y="260" fontSize="9.5" fill="#d3d7e0" textAnchor="middle">Motor (câmara de combustão)</text>
 
             {/* Motor -> Turbina (Gases quentes) */}
             <Fluxo tipo="fogo" d="M334 238 H466 V140 H424" n={5} dur={durFluxo} w={5} />
@@ -137,9 +137,9 @@ export default function TurboSim() {
             <text x="494" y="56" fontSize="10" fill="#b8bcc6" textAnchor="middle">Escapamento</text>
 
             {/* Wastegate (By-pass dos gases quando atinge pressão alvo) */}
-            <path d="M466 140 V86 H420" fill="none" stroke={wastegate > 5 ? '#E53935' : '#3a414d'} strokeWidth="4" strokeDasharray={wastegate > 5 ? 'none' : '4 4'} />
-            <circle cx="466" cy="108" r="10" fill={wastegate > 5 ? '#E53935' : '#1a1f28'} stroke="#e7eaee" strokeWidth="1.8" />
-            <text x="480" y="106" fontSize="9.5" fill={wastegate > 5 ? '#ff8a86' : '#92969E'}>WG {wastegate}%</text>
+            <path d="M466 140 V86 H420" fill="none" stroke={wastegate > 5 ? '#E05A2B' : '#3a414d'} strokeWidth="4" strokeDasharray={wastegate > 5 ? 'none' : '4 4'} />
+            <circle cx="466" cy="108" r="10" fill={wastegate > 5 ? '#E05A2B' : '#1a1f28'} stroke="#e7eaee" strokeWidth="1.8" />
+            <text x="482" y="111" fontSize="9.5" fill={wastegate > 5 ? '#ff9f7d' : '#b8bcc6'} fontWeight="600">WG {wastegate}%</text>
             {wastegate > 5 && <Fluxo tipo="fogo" d="M466 138 V86 H422" n={2} dur={1.1} w={3.5} r={2.6} />}
           </svg>
 

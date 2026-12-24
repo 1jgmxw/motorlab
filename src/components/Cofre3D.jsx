@@ -994,10 +994,11 @@ export default function Cofre3D({ sel, hov, onSel, onHov }) {
       </div>
 
       {tourIdx !== null && (
-        <div className="leitura" style={{ marginBottom: 12, borderLeftColor: 'var(--blue)' }}>
+        <div className="leitura" style={{ marginBottom: 12, borderColor: 'var(--blue)' }}>
           <div className="cab">
-            <span className="pill blue-pill num">Passo {tourIdx + 1} de {TOUR_COFRE.length}</span>
-            <div style={{ display: 'flex', gap: 6 }}>
+            <h3 style={{ margin: 0, color: '#fff' }}>{TOUR_COFRE[tourIdx].nome}</h3>
+            <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+              <span className="pill blue-pill num">Passo {tourIdx + 1} de {TOUR_COFRE.length}</span>
               <button className="chip" disabled={tourIdx === 0} onClick={() => irTour(tourIdx - 1)}>
                 <ChevronLeft size={14} style={{ verticalAlign: 'middle' }} /> Anterior
               </button>
@@ -1006,8 +1007,7 @@ export default function Cofre3D({ sel, hov, onSel, onHov }) {
               </button>
             </div>
           </div>
-          <h3 style={{ margin: '8px 0 4px', color: '#fff' }}>{TOUR_COFRE[tourIdx].nome}</h3>
-          <p style={{ margin: 0 }}>{TOUR_COFRE[tourIdx].texto}</p>
+          <p style={{ margin: '8px 0 0' }}>{TOUR_COFRE[tourIdx].texto}</p>
         </div>
       )}
 

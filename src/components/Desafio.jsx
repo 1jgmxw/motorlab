@@ -38,8 +38,10 @@ export default function Desafio({ des, tipo = 'peca', onAvancar, onReiniciar, on
   const r = des.resp
   return (
     <div className="card">
-      <span className="pill blue-pill num">Pergunta {des.i + 1} de {n}</span>
-      <h3 style={{ marginTop: 10 }}>{tipo === 'cofre' ? 'Qual sistema do cofre faz isso?' : 'Qual é esta peça?'}</h3>
+      <div className="cab" style={{ marginBottom: 6 }}>
+        <h3 style={{ margin: 0 }}>{tipo === 'cofre' ? 'Qual sistema do cofre faz isso?' : 'Qual é esta peça?'}</h3>
+        <span className="pill blue-pill num">Pergunta {des.i + 1} de {n}</span>
+      </div>
       <p>{dicaDe(id, tipo)}</p>
       {!r && <p className="sub">Clique diretamente no modelo para responder.</p>}
       {r && (

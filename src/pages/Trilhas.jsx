@@ -1,3 +1,4 @@
+import { Check, Circle } from 'lucide-react'
 import { modulos } from '../data/modules.js'
 import { conteudo } from '../data/conteudo.js'
 import { resumo } from '../utils/progresso.js'
@@ -10,7 +11,7 @@ export default function Trilhas({ progresso }) {
         <section className="card" key={m.id}>
           <h3 style={{ margin: 0 }}>Módulo {i + 1} — {m.titulo} <span className="pill">{m.nivel}</span></h3>
           <p className="sub" style={{ margin: '4px 0' }}>{m.desc}</p><BarraProgresso pct={pct} />
-          {m.aulas.map(a => <a key={a.id} className="les" href={'#/aula/' + a.id}><span className="ok">{progresso.p.feitas[a.id] ? '✔' : '○'}</span>{a.titulo}<span className="pill" style={{ marginLeft: 'auto' }}>{conteudo[a.id] ? a.min + ' min' : 'em breve'}</span></a>)}
+          {m.aulas.map(a => <a key={a.id} className="les" href={'#/aula/' + a.id}><span className="ok" aria-hidden>{progresso.p.feitas[a.id] ? <Check size={15} /> : <Circle size={15} />}</span>{a.titulo}<span className="pill" style={{ marginLeft: 'auto' }}>{conteudo[a.id] ? a.min + ' min' : 'em breve'}</span></a>)}
         </section>) })}
     </div></>)
 }

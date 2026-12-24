@@ -824,10 +824,11 @@ export default function Motor3D({ sel, hov, relIds = [], onSel, onHov }) {
 
       {/* Tour guiado passo a passo */}
       {tourIdx !== null && (
-        <div className="leitura" style={{ marginBottom: 12, borderLeftColor: 'var(--blue)' }}>
+        <div className="leitura" style={{ marginBottom: 12, borderColor: 'var(--blue)' }}>
           <div className="cab">
-            <span className="pill blue-pill num">Passo {tourIdx + 1} de {TOUR.length}</span>
-            <div style={{ display: 'flex', gap: 6 }}>
+            <h3 style={{ margin: 0, color: '#fff' }}>{TOUR[tourIdx].nome}</h3>
+            <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+              <span className="pill blue-pill num">Passo {tourIdx + 1} de {TOUR.length}</span>
               <button className="chip" disabled={tourIdx === 0} onClick={() => irTour(tourIdx - 1)}>
                 <ChevronLeft size={14} style={{ verticalAlign: 'middle' }} /> Anterior
               </button>
@@ -836,8 +837,7 @@ export default function Motor3D({ sel, hov, relIds = [], onSel, onHov }) {
               </button>
             </div>
           </div>
-          <h3 style={{ margin: '8px 0 4px', color: '#fff' }}>{TOUR[tourIdx].nome}</h3>
-          <p style={{ margin: 0 }}>{TOUR[tourIdx].texto}</p>
+          <p style={{ margin: '8px 0 0' }}>{TOUR[tourIdx].texto}</p>
         </div>
       )}
 
@@ -905,7 +905,7 @@ export default function Motor3D({ sel, hov, relIds = [], onSel, onHov }) {
       )}
 
       {maisControles && (
-        <div style={{ padding: '12px 14px', background: 'var(--surface)', borderRadius: 10, border: '1px solid var(--line)', marginTop: 8 }}>
+        <div style={{ padding: '12px 14px', background: 'var(--surface)', borderRadius: 6, border: '1px solid var(--line)', marginTop: 8 }}>
           <div className="ctl3d" style={{ marginTop: 0 }}>
             <label className="peq"><input type="checkbox" checked={xray} onChange={e => setXray(e.target.checked)} /> Raio-X (bloco/cabeçote)</label>
             <label className="peq"><input type="checkbox" checked={efeitos} onChange={e => setEfeitos(e.target.checked)} /> Combustão e faísca</label>
@@ -928,12 +928,12 @@ export default function Motor3D({ sel, hov, relIds = [], onSel, onHov }) {
             />
           </div>
 
-          <div className="cyl-hud" style={{ marginBottom: 0, gridTemplateColumns: `repeat(${cfgAtual.X.length === 6 ? 3 : 4}, 1fr)` }}>
+          <div className={'cyl-hud' + (cfgAtual.X.length === 6 ? ' cols-3' : '')} style={{ marginBottom: 0 }}>
             {cfgAtual.X.map((_, idx) => {
               const pi = (((phi - cfgAtual.D[idx]) % 720) + 720) % 720
               const f = FASES[Math.floor(pi / 180) % 4]
               return (
-                <div key={idx} className="cyl-card" style={{ borderTopColor: f[1] }}>
+                <div key={idx} className="cyl-card" style={{ borderColor: f[1] }}>
                   <div className="cyl-card-top">
                     <span>Cilindro {idx + 1}</span>
                     <small className="num" style={{ color: f[1] }}>{Math.round(pi)}°</small>
